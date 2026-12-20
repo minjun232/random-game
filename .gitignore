@@ -6,3 +6,6 @@ web/target/
 /랜덤게임.exe
 src/StrikeRoulette_build.*
 src/prev_instance.bak
+
+# 인수인계 메모 (이 PC에만 보관, GitHub 비공개)
+/인수인계.md
