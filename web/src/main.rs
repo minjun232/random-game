@@ -108,14 +108,18 @@ fn App() -> impl IntoView {
     provide_context(Modal(create_rw_signal(None)));
 
     // v1.2 사이드바 + 페이지 제목 구조
-    let icons = ["🎡", "┣┫", "🎫", "👥"];
+    let icons = ["roulette", "ladder", "ticket", "users"];
     let names = ["연속 룰렛", "사다리 게임", "제비뽑기", "팀 나누기"];
-    let hints = [
-        "단축키 — Space: 돌리기 · A: 자동 · R: 카운트 리셋 · Esc: 입력창 나가기",
-        "참가자 이름 클릭: 개별 사다리 출발 · Space: 다음 출발 · Esc: 입력창 나가기",
-        "제비 카드 클릭: 직접 뽑기 · Space: 랜덤 1개 뽑기 · Esc: 입력창 나가기",
-        "팀 개수를 고르고 명단을 넣은 뒤 Space 또는 [팀 나누기] 버튼을 누르세요",
-    ];
+    // 단축키 안내는 탭마다 여기 한 곳에만, 키캡으로
+    let hint = move |i: usize| -> View {
+        use util::kbd;
+        match i {
+            0 => view! { <span>{kbd("Space")}" 돌리기 · "{kbd("A")}" 자동 · "{kbd("R")}" 카운트 리셋 · "{kbd("Esc")}" 입력창 나가기"</span> }.into_view(),
+            1 => view! { <span>"참가자 이름 클릭: 개별 출발 · "{kbd("Space")}" 다음 출발 · "{kbd("Esc")}" 자동 중지"</span> }.into_view(),
+            2 => view! { <span>"제비 카드 클릭: 직접 뽑기 · "{kbd("Space")}" 랜덤 1개 뽑기"</span> }.into_view(),
+            _ => view! { <span>"팀 개수를 고르고 명단을 넣은 뒤 "{kbd("Space")}" 또는 [팀 나누기]"</span> }.into_view(),
+        }
+    };
 
     // 입력창에서 Esc → 입력창 밖으로 (단축키 복귀)
     window_event_listener(ev::keydown, move |e| {
@@ -141,17 +145,17 @@ fn App() -> impl IntoView {
                     {names.iter().enumerate().map(|(i, name)| view! {
                         <button class="tab" class:active=move || active.get() == i
                             on:click=move |_| { active.set(i); util::blur_active(); }>
-                            <span class="tab-icon">{icons[i]}</span>{*name}
+                            <span class="tab-icon">{util::icon(icons[i])}</span>{*name}
                         </button>
                     }).collect_view()}
                 </nav>
-                <div class="version">"v2.0 · 파일 저장 없음"</div>
+                <div class="version">"v2.1 · 파일 저장 없음"</div>
             </aside>
             <header class="page-head">
-                <span class="page-icon">{move || icons[active.get()]}</span>
+                <span class="page-icon">{move || util::icon(icons[active.get()])}</span>
                 <div class="page-titles">
                     <h1>{move || names[active.get()]}</h1>
-                    <div class="hint">{move || hints[active.get()]}</div>
+                    <div class="hint">{move || hint(active.get())}</div>
                 </div>
             </header>
             <main class="tab-body">

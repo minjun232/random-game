@@ -1,3 +1,8 @@
 # 웹 빌드 결과물 (GitHub Actions에서 다시 빌드함)
 web/dist/
 web/target/
+
+# 데스크톱 작업용 exe (src/build.ps1이 덮어쓰는 테스트용, 릴리스 아님)
+/랜덤게임.exe
+src/StrikeRoulette_build.*
+src/prev_instance.bak

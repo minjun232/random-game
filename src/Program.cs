@@ -10,6 +10,7 @@ using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -254,7 +255,7 @@ namespace StrikeRoulette
         public bool IsWinnerHighlight = false;
 
         private readonly Typeface _boldTypeface = new Typeface(
-            new FontFamily("Malgun Gothic"),
+            UiKit.AppFont,
             FontStyles.Normal,
             FontWeights.Bold,
             FontStretches.Normal);
@@ -610,7 +611,7 @@ namespace StrikeRoulette
 
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             Background = BrushFromHex("#0F172A");
-            FontFamily = new FontFamily("Malgun Gothic");
+            FontFamily = UiKit.AppFont;
             UseLayoutRounding = true;
             Focusable = true;
 
@@ -763,7 +764,7 @@ namespace StrikeRoulette
         {
             // v1.2 레이아웃: [왼쪽 사이드바 | (페이지 제목 + 탭 내용)]
             Grid shellGrid = new Grid { Background = Brushes.Transparent };
-            shellGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(190) });
+            shellGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(240) });
             shellGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             shellGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             shellGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -794,7 +795,7 @@ namespace StrikeRoulette
             // Tab 0: 연속 룰렛 (기존 UI 그대로 유지)
             Grid rootGrid = new Grid();
             rootGrid.Background = Brushes.Transparent;
-            rootGrid.Margin = new Thickness(18, 6, 22, 22);
+            rootGrid.Margin = new Thickness(24, 4, 24, 24);
             rootGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.72, GridUnitType.Star), MinWidth = 250 });
             rootGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(12) });
             rootGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.24, GridUnitType.Star), MinWidth = 385 });
@@ -820,7 +821,7 @@ namespace StrikeRoulette
 
             // Tab 1: 사다리 게임
             _ladderTab = new LadderTabView(this);
-            _ladderTab.Margin = new Thickness(18, 6, 22, 22);
+            _ladderTab.Margin = new Thickness(24, 4, 24, 24);
             _ladderTab.Visibility = Visibility.Collapsed;
             Grid.SetRow(_ladderTab, 1);
             Grid.SetColumn(_ladderTab, 1);
@@ -828,7 +829,7 @@ namespace StrikeRoulette
 
             // Tab 2: 제비뽑기
             _lotsTab = new LotsTabView(this);
-            _lotsTab.Margin = new Thickness(18, 6, 22, 22);
+            _lotsTab.Margin = new Thickness(24, 4, 24, 24);
             _lotsTab.Visibility = Visibility.Collapsed;
             Grid.SetRow(_lotsTab, 1);
             Grid.SetColumn(_lotsTab, 1);
@@ -836,7 +837,7 @@ namespace StrikeRoulette
 
             // Tab 3: 팀 나누기
             _teamSplitTab = new TeamSplitTabView(this);
-            _teamSplitTab.Margin = new Thickness(18, 6, 22, 22);
+            _teamSplitTab.Margin = new Thickness(24, 4, 24, 24);
             _teamSplitTab.Visibility = Visibility.Collapsed;
             Grid.SetRow(_teamSplitTab, 1);
             Grid.SetColumn(_teamSplitTab, 1);
@@ -845,29 +846,33 @@ namespace StrikeRoulette
             Content = shellGrid;
         }
 
-        private static readonly string[] TabIcons = new string[] { "🎡", "┣┫", "🎫", "👥" };
+        // 웹 v2.1과 같은 사이드바 아이콘 (lucide 선 아이콘 이름)
+        private static readonly string[] TabIcons = new string[] { "roulette", "ladder", "ticket", "users" };
         private static readonly string[] TabNames = new string[] { "연속 룰렛", "사다리 게임", "제비뽑기", "팀 나누기" };
         private TextBlock _pageTitleText;
-        private TextBlock _pageIconText;
+        private ContentControl _pageIconHost;
 
         private UIElement BuildSidebar()
         {
+            // 웹 .sidebar: #0F0F10 + 오른쪽 머리카락 선, 안쪽 20/12/16
             Border side = new Border
             {
-                Background = BrushFromHex("#0B1120"),
-                Padding = new Thickness(14, 22, 14, 18)
+                Background = BrushFromHex("#0F0F10"),
+                BorderBrush = new SolidColorBrush(Color.FromArgb(20, 237, 237, 237)),
+                BorderThickness = new Thickness(0, 0, 1, 0),
+                Padding = new Thickness(12, 20, 12, 16)
             };
             DockPanel dock = new DockPanel { LastChildFill = true };
 
-            // Brand
-            StackPanel brand = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6, 0, 0, 28) };
+            // 로고 + 이름
+            StackPanel brand = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 0, 0, 24) };
             if (Icon != null)
             {
-                brand.Children.Add(new Image { Source = Icon, Width = 30, Height = 30, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center });
+                brand.Children.Add(new Image { Source = Icon, Width = 30, Height = 30, Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center });
             }
             StackPanel brandText = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            brandText.Children.Add(new TextBlock { Text = "랜덤 게임", FontSize = 16, FontWeight = FontWeights.Bold, Foreground = Brushes.White });
-            brandText.Children.Add(new TextBlock { Text = "Random Games", FontSize = 10.5, Foreground = BrushFromHex("#64748B") });
+            brandText.Children.Add(new TextBlock { Text = "랜덤 게임", FontSize = 16, FontWeight = FontWeights.Bold, Foreground = BrushFromHex("#EDEDED") });
+            brandText.Children.Add(new TextBlock { Text = "Random Games", FontSize = 12, Foreground = BrushFromHex("#85858B") });
             brand.Children.Add(brandText);
             DockPanel.SetDock(brand, Dock.Top);
             dock.Children.Add(brand);
@@ -875,20 +880,19 @@ namespace StrikeRoulette
             TextBlock sectionLbl = new TextBlock
             {
                 Text = "게임",
-                FontSize = 11,
-                FontWeight = FontWeights.SemiBold,
-                Foreground = BrushFromHex("#64748B"),
-                Margin = new Thickness(10, 0, 0, 8)
+                FontSize = 12,
+                Foreground = BrushFromHex("#85858B"),
+                Margin = new Thickness(12, 0, 0, 8)
             };
             DockPanel.SetDock(sectionLbl, Dock.Top);
             dock.Children.Add(sectionLbl);
 
             TextBlock version = new TextBlock
             {
-                Text = "v1.2 · 파일 저장 없음",
-                FontSize = 10.5,
-                Foreground = BrushFromHex("#475569"),
-                Margin = new Thickness(10, 0, 0, 0)
+                Text = "v2.1 · 파일 저장 없음",
+                FontSize = 12,
+                Foreground = BrushFromHex("#85858B"),
+                Margin = new Thickness(12, 0, 0, 0)
             };
             DockPanel.SetDock(version, Dock.Bottom);
             dock.Children.Add(version);
@@ -898,19 +902,17 @@ namespace StrikeRoulette
             for (int i = 0; i < TabNames.Length; i++)
             {
                 int capturedIdx = i;
-                Grid content = new Grid();
-                content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(30) });
-                content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                TextBlock ic = new TextBlock { Text = TabIcons[i], FontSize = 14, VerticalAlignment = VerticalAlignment.Center };
-                TextBlock lb = new TextBlock { Text = TabNames[i], FontSize = 13.5, VerticalAlignment = VerticalAlignment.Center };
-                Grid.SetColumn(lb, 1);
+                StackPanel content = new StackPanel { Orientation = Orientation.Horizontal };
+                FrameworkElement ic = UiKit.Icon(TabIcons[i]);
+                ic.Margin = new Thickness(0, 0, 10, 0);
                 content.Children.Add(ic);
-                content.Children.Add(lb);
+                content.Children.Add(new TextBlock { Text = TabNames[i], FontSize = 14, VerticalAlignment = VerticalAlignment.Center });
 
-                Button tb = MakeStyledButton("", "#0B1120", "#94A3B8", 13.5, 42);
+                Button tb = MakeStyledButton("", "#0F0F10", "#A1A1A6", 14, 36);
                 tb.Content = content;
-                tb.HorizontalContentAlignment = HorizontalAlignment.Stretch;
-                tb.Padding = new Thickness(12, 0, 10, 0);
+                tb.BorderThickness = new Thickness(0);
+                tb.HorizontalContentAlignment = HorizontalAlignment.Left;
+                tb.Padding = new Thickness(12, 0, 12, 0);
                 tb.Margin = new Thickness(0, 0, 0, 4);
                 tb.Click += (s, e) => SelectTab(capturedIdx);
                 _tabButtons.Add(tb);
@@ -924,32 +926,33 @@ namespace StrikeRoulette
 
         private UIElement BuildPageHeader()
         {
-            DockPanel header = new DockPanel { Margin = new Thickness(20, 20, 22, 10) };
+            // 웹 .page-head: 안쪽 24/24/12, 아이콘 20, 제목 24, 안내 13
+            DockPanel header = new DockPanel { Margin = new Thickness(24, 24, 24, 12) };
 
-            _pageIconText = new TextBlock
+            _pageIconHost = new ContentControl
             {
-                FontSize = 22,
-                Foreground = Brushes.White,
+                Foreground = BrushFromHex("#85858B"),
                 VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(0, 0, 12, 0)
+                Margin = new Thickness(0, 0, 12, 0),
+                Focusable = false
             };
-            DockPanel.SetDock(_pageIconText, Dock.Left);
-            header.Children.Add(_pageIconText);
+            DockPanel.SetDock(_pageIconHost, Dock.Left);
+            header.Children.Add(_pageIconHost);
 
             StackPanel titles = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             _pageTitleText = new TextBlock
             {
-                FontSize = 22,
+                FontSize = 24,
                 FontWeight = FontWeights.Bold,
-                Foreground = Brushes.White
+                Foreground = BrushFromHex("#EDEDED")
             };
             titles.Children.Add(_pageTitleText);
 
             _tabHintText = new TextBlock
             {
-                FontSize = 12,
-                Foreground = BrushFromHex("#94A3B8"),
-                Margin = new Thickness(0, 3, 0, 0),
+                FontSize = 13,
+                Foreground = BrushFromHex("#A1A1A6"),
+                Margin = new Thickness(0, 4, 0, 0),
                 TextTrimming = TextTrimming.CharacterEllipsis
             };
             titles.Children.Add(_tabHintText);
@@ -989,26 +992,27 @@ namespace StrikeRoulette
             for (int i = 0; i < _tabButtons.Count; i++)
             {
                 bool active = (i == _activeTabIndex);
-                _tabButtons[i].Background = BrushFromHex(active ? "#1E293B" : "#0B1120");
-                _tabButtons[i].Foreground = BrushFromHex(active ? "#FFFFFF" : "#94A3B8");
-                _tabButtons[i].FontWeight = active ? FontWeights.Bold : FontWeights.Normal;
+                _tabButtons[i].Background = BrushFromHex(active ? "#232325" : "#0F0F10");
+                _tabButtons[i].Foreground = BrushFromHex(active ? "#EDEDED" : "#A1A1A6");
+                _tabButtons[i].FontWeight = active ? FontWeights.SemiBold : FontWeights.Normal;
             }
             if (_pageTitleText != null)
             {
                 _pageTitleText.Text = TabNames[_activeTabIndex];
-                _pageIconText.Text = TabIcons[_activeTabIndex];
+                _pageIconHost.Content = UiKit.Icon(TabIcons[_activeTabIndex], 20);
             }
 
+            // 단축키 안내는 탭마다 여기 한 곳에, 키캡으로 (웹과 같은 문구)
             if (_tabHintText != null)
             {
                 if (_activeTabIndex == 0)
-                    _tabHintText.Text = "단축키 — Space: 돌리기 · A: 자동 · R: 카운트 리셋 · Esc: 입력창 나가기";
+                    UiKit.FillHint(_tabHintText, "Space", " 돌리기 · ", "A", " 자동 · ", "R", " 카운트 리셋 · ", "Esc", " 입력창 나가기");
                 else if (_activeTabIndex == 1)
-                    _tabHintText.Text = "참가자 이름 클릭: 개별 사다리 출발 · Space: 다음 출발 · Esc: 입력창 나가기";
+                    UiKit.FillHint(_tabHintText, "", "참가자 이름 클릭: 개별 출발 · ", "Space", " 다음 출발 · ", "Esc", " 자동 중지");
                 else if (_activeTabIndex == 2)
-                    _tabHintText.Text = "제비 카드 클릭: 직접 뽑기 · Space: 랜덤 1개 뽑기 · Esc: 입력창 나가기";
+                    UiKit.FillHint(_tabHintText, "", "제비 카드 클릭: 직접 뽑기 · ", "Space", " 랜덤 1개 뽑기");
                 else
-                    _tabHintText.Text = "팀 개수를 고르고 명단을 넣은 뒤 Space 또는 [팀 나누기] 버튼을 누르세요";
+                    UiKit.FillHint(_tabHintText, "", "팀 개수를 고르고 명단을 넣은 뒤 ", "Space", " 또는 [팀 나누기]");
             }
         }
 
@@ -1037,12 +1041,12 @@ namespace StrikeRoulette
                 Orientation = Orientation.Horizontal,
                 VerticalAlignment = VerticalAlignment.Center
             };
-            Button bulkBtn = MakeSmallButton("일괄 편집", "#334155", "#E2E8F0");
+            Button bulkBtn = MakeSmallButton("일괄 편집", "#232325", "#EDEDED");
             bulkBtn.Margin = new Thickness(0, 0, 4, 0);
             bulkBtn.Click += (s, e) => OpenBulkEditDialog();
             headerBtns.Children.Add(bulkBtn);
 
-            Button clearItemsBtn = MakeSmallButton("비우기", "#334155", "#FCA5A5");
+            Button clearItemsBtn = MakeSmallButton("비우기", "#232325", "#A1A1A6");
             clearItemsBtn.ToolTip = "현재 목록의 항목을 모두 비웁니다";
             clearItemsBtn.Click += (s, e) => ClearCurrentItems();
             headerBtns.Children.Add(clearItemsBtn);
@@ -1131,7 +1135,8 @@ namespace StrikeRoulette
             Grid.SetColumn(inputContainer, 0);
             addRow.Children.Add(inputContainer);
 
-            Button addBtn = MakeStyledButton("+ 추가", "#3B82F6", "#FFFFFF", 13, 34);
+            Button addBtn = MakeStyledButton("", "#232325", "#EDEDED", 13, 36);
+            UiKit.SetContent(addBtn, "plus", "추가", null);
             addBtn.Padding = new Thickness(12, 0, 12, 0);
             addBtn.Click += (s, e) => AddNewItemFromInput(true);
             Grid.SetColumn(addBtn, 1);
@@ -1261,8 +1266,9 @@ namespace StrikeRoulette
             modeSeg.Child = modeRow;
             rightCtrlGroup.Children.Add(modeSeg);
 
-            _resetStreakBtn = MakeSmallButton("카운트 리셋 (R)", "#1E293B", "#CBD5E1");
-            _resetStreakBtn.Padding = new Thickness(9, 4, 9, 4);
+            _resetStreakBtn = MakeSmallButton("", "#232325", "#EDEDED");
+            UiKit.SetContent(_resetStreakBtn, null, "카운트 리셋", "R");
+            _resetStreakBtn.Padding = new Thickness(10, 0, 8, 0);
             _resetStreakBtn.ToolTip = "현재 연속 카운트만 0으로 초기화합니다 (단축키: R)";
             _resetStreakBtn.Click += (s, e) => ResetCurrentStreakOnly();
             rightCtrlGroup.Children.Add(_resetStreakBtn);
@@ -1285,19 +1291,20 @@ namespace StrikeRoulette
             // Header Row 2: Target Streak Pills (Left) <---> Round Badge (Right)
             _targetRowPanel = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
 
+            // 웹 .count: 배지 대신 조용한 고정폭 글자
             Border roundBadge = new Border
             {
-                Background = BrushFromHex("#1E293B"),
-                CornerRadius = new CornerRadius(5),
-                Padding = new Thickness(8, 3, 8, 3),
+                Background = Brushes.Transparent,
+                CornerRadius = new CornerRadius(4),
+                Padding = new Thickness(0),
                 VerticalAlignment = VerticalAlignment.Center
             };
             _roundBadgeText = new TextBlock
             {
                 Text = "라운드 1",
-                FontSize = 11.5,
-                FontWeight = FontWeights.SemiBold,
-                Foreground = BrushFromHex("#93C5FD")
+                FontSize = 12,
+                FontFamily = UiKit.MonoFont,
+                Foreground = BrushFromHex("#85858B")
             };
             roundBadge.Child = _roundBadgeText;
             DockPanel.SetDock(roundBadge, Dock.Right);
@@ -1436,12 +1443,12 @@ namespace StrikeRoulette
             _bsoSLetter = new TextBlock
             {
                 Text = "S",
-                FontFamily = new FontFamily("Consolas, Malgun Gothic"),
-                FontSize = 26,
-                FontWeight = FontWeights.ExtraBold,
-                Foreground = BrushFromHex("#FBBF24"),
+                FontFamily = UiKit.MonoFont,
+                FontSize = 20,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = BrushFromHex("#85858B"),
                 VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(0, 0, 10, 0)
+                Margin = new Thickness(0, 0, 8, 0)
             };
             bsoRow.Children.Add(_bsoSLetter);
 
@@ -1461,7 +1468,7 @@ namespace StrikeRoulette
             // Row 4: Live Commentary Status
             _scoreboardStatusText = new TextBlock
             {
-                Text = "스페이스바(Space) 또는 [돌리기] 버튼을 눌러 시작하세요!",
+                Text = "Space 또는 돌리기 버튼을 눌러 시작하세요.",
                 FontSize = 12.5,
                 FontWeight = FontWeights.SemiBold,
                 Foreground = BrushFromHex("#CBD5E1"),
@@ -1546,29 +1553,21 @@ namespace StrikeRoulette
             actionGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(10) });
             actionGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-            _spinButton = MakeStyledButton("▶ 돌리기 (Space)", "#2563EB", "#FFFFFF", 15.5, 46);
+            _spinButton = MakeStyledButton("", "#2563EB", "#FFFFFF", 15, 44);
+            UiKit.SetContent(_spinButton, "play", "돌리기", "Space");
             _spinButton.Click += (s, e) => OnSpinButtonClick();
             Grid.SetColumn(_spinButton, 0);
             actionGrid.Children.Add(_spinButton);
 
-            _autoSpinButton = MakeStyledButton("⚡ 3연속까지 자동", "#059669", "#FFFFFF", 13.5, 46);
+            _autoSpinButton = MakeStyledButton("", "#232325", "#EDEDED", 15, 44);
+            UiKit.SetContent(_autoSpinButton, "zap", "3연속까지 자동", "A");
             _autoSpinButton.Click += (s, e) => ToggleAutoSpin();
             Grid.SetColumn(_autoSpinButton, 2);
             actionGrid.Children.Add(_autoSpinButton);
 
             ctrlStack.Children.Add(actionGrid);
 
-            TextBlock shortcutHint = new TextBlock
-            {
-                Text = "단축키: [Space] 돌리기/즉시스킵 · [A] 자동연속 · [R] 카운트리셋 · [Esc] 중지/입력창나오기",
-                FontSize = 11,
-                Foreground = BrushFromHex("#64748B"),
-                HorizontalAlignment = HorizontalAlignment.Center,
-                TextAlignment = TextAlignment.Center,
-                TextWrapping = TextWrapping.Wrap,
-                Margin = new Thickness(0, 7, 0, 0)
-            };
-            ctrlStack.Children.Add(shortcutHint);
+            // 단축키 안내는 페이지 제목 아래 한 곳에만 (웹과 동일)
 
             ctrlCard.Child = ctrlStack;
             Grid.SetRow(ctrlCard, 2);
@@ -1616,17 +1615,16 @@ namespace StrikeRoulette
 
             Border countPill = new Border
             {
-                Background = BrushFromHex("#1D4ED8"),
-                CornerRadius = new CornerRadius(10),
-                Padding = new Thickness(8, 2, 8, 2),
+                Background = Brushes.Transparent,
+                Padding = new Thickness(0),
                 VerticalAlignment = VerticalAlignment.Center
             };
             _historyCountBadgeText = new TextBlock
             {
                 Text = "0회",
                 FontSize = 12,
-                FontWeight = FontWeights.Bold,
-                Foreground = Brushes.White
+                FontFamily = UiKit.MonoFont,
+                Foreground = BrushFromHex("#85858B")
             };
             countPill.Child = _historyCountBadgeText;
             hLeft.Children.Add(countPill);
@@ -1639,13 +1637,13 @@ namespace StrikeRoulette
                 Orientation = Orientation.Horizontal,
                 VerticalAlignment = VerticalAlignment.Center
             };
-            Button divBtn = MakeSmallButton("구분선", "#334155", "#CBD5E1");
+            Button divBtn = MakeSmallButton("구분선", "#232325", "#EDEDED");
             divBtn.Margin = new Thickness(0, 0, 5, 0);
             divBtn.ToolTip = "새로운 주제를 돌릴 때 기록에 라운드 구분선을 넣습니다";
             divBtn.Click += (s, e) => StartNewRoundManual();
             hBtns.Children.Add(divBtn);
 
-            Button clearHistBtn = MakeSmallButton("비우기", "#334155", "#FCA5A5");
+            Button clearHistBtn = MakeSmallButton("비우기", "#232325", "#A1A1A6");
             clearHistBtn.ToolTip = "스핀 기록과 누적 횟수를 비웁니다";
             clearHistBtn.Click += (s, e) => ClearHistory();
             hBtns.Children.Add(clearHistBtn);
@@ -1775,22 +1773,24 @@ namespace StrikeRoulette
 
             // Memo quick action toolbar
             WrapPanel memoTools = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
-            Button addCurBtn = MakeSmallButton("+ 현재 결과 넣기", "#2563EB", "#FFFFFF");
+            Button addCurBtn = MakeSmallButton("", "#232325", "#EDEDED");
+            UiKit.SetContent(addCurBtn, "plus", "현재 결과 넣기", null);
             addCurBtn.Margin = new Thickness(0, 0, 5, 0);
             addCurBtn.Click += (s, e) => AppendLatestResultToMemo();
             memoTools.Children.Add(addCurBtn);
 
-            Button addSumBtn = MakeSmallButton("+ 누적 통계", "#334155", "#E2E8F0");
+            Button addSumBtn = MakeSmallButton("", "#232325", "#EDEDED");
+            UiKit.SetContent(addSumBtn, "plus", "누적 통계", null);
             addSumBtn.Margin = new Thickness(0, 0, 5, 0);
             addSumBtn.Click += (s, e) => AppendSummaryToMemo();
             memoTools.Children.Add(addSumBtn);
 
-            Button copyMemoBtn = MakeSmallButton("전체 복사", "#334155", "#34D399");
+            Button copyMemoBtn = MakeSmallButton("전체 복사", "#232325", "#EDEDED");
             copyMemoBtn.Margin = new Thickness(0, 0, 5, 0);
             copyMemoBtn.Click += (s, e) => CopyMemoToClipboard();
             memoTools.Children.Add(copyMemoBtn);
 
-            Button clearMemoBtn = MakeSmallButton("비우기", "#334155", "#FCA5A5");
+            Button clearMemoBtn = MakeSmallButton("비우기", "#232325", "#A1A1A6");
             clearMemoBtn.Click += (s, e) => ClearMemoPad();
             memoTools.Children.Add(clearMemoBtn);
 
@@ -2066,8 +2066,32 @@ namespace StrikeRoulette
 
         private string AutoSpinIdleLabel()
         {
-            if (_rouletteMode == 1) return string.Format("⚡ {0}선승까지 자동", _state.BestOfWins);
-            return string.Format("⚡ {0}연속까지 자동", _state.TargetStreak);
+            if (_rouletteMode == 1) return string.Format("{0}선승까지 자동", _state.BestOfWins);
+            return string.Format("{0}연속까지 자동", _state.TargetStreak);
+        }
+
+        // 자동 버튼 내용/색 (웹과 동일): 대기 = 번개 + 라벨 + A, 실행 중 = 정지 + '자동 중지' + Esc
+        private void ApplyAutoSpinContent()
+        {
+            if (_autoSpinButton == null) return;
+            if (_rouletteMode == 2)
+            {
+                UiKit.SetContent(_autoSpinButton, null, "연속·선승제 전용", null);
+                _autoSpinButton.Background = BrushFromHex("#232325");
+                _autoSpinButton.Foreground = BrushFromHex("#85858B");
+            }
+            else if (_isAutoSpinning)
+            {
+                UiKit.SetContent(_autoSpinButton, "stop", "자동 중지", "Esc");
+                _autoSpinButton.Background = BrushFromHex("#301C1E");
+                _autoSpinButton.Foreground = BrushFromHex("#F2A7A9");
+            }
+            else
+            {
+                UiKit.SetContent(_autoSpinButton, "zap", AutoSpinIdleLabel(), "A");
+                _autoSpinButton.Background = BrushFromHex("#232325");
+                _autoSpinButton.Foreground = BrushFromHex("#EDEDED");
+            }
         }
 
         private void UpdateStreakModeUI()
@@ -2075,7 +2099,7 @@ namespace StrikeRoulette
             for (int i = 0; i < _modeButtons.Count; i++)
             {
                 bool active = (i == _rouletteMode);
-                _modeButtons[i].Background = BrushFromHex(active ? "#2563EB" : "#0F172A");
+                _modeButtons[i].Background = BrushFromHex(active ? "#232325" : "#111112");
                 _modeButtons[i].Foreground = active ? Brushes.White : BrushFromHex("#94A3B8");
             }
 
@@ -2114,8 +2138,7 @@ namespace StrikeRoulette
 
             _autoSpinButton.IsEnabled = countMode;
             _autoSpinButton.Opacity = countMode ? 1.0 : 0.45;
-            _autoSpinButton.Content = countMode ? AutoSpinIdleLabel() : "연속·선승제 전용";
-            _autoSpinButton.Background = BrushFromHex(countMode ? "#059669" : "#334155");
+            ApplyAutoSpinContent();
         }
 
         // =====================================================================
@@ -2191,7 +2214,7 @@ namespace StrikeRoulette
                 WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 Owner = this,
                 Background = BrushFromHex("#1E293B"),
-                FontFamily = new FontFamily("Malgun Gothic"),
+                FontFamily = UiKit.AppFont,
                 ResizeMode = ResizeMode.CanResize
             };
 
@@ -2238,13 +2261,13 @@ namespace StrikeRoulette
                 HorizontalAlignment = HorizontalAlignment.Right,
                 Margin = new Thickness(0, 10, 0, 0)
             };
-            Button cancelBtn = MakeStyledButton("취소", "#475569", "#FFFFFF", 13, 34);
+            Button cancelBtn = MakeStyledButton("취소", "#232325", "#EDEDED", 13, 32);
             cancelBtn.Padding = new Thickness(16, 0, 16, 0);
             cancelBtn.Margin = new Thickness(0, 0, 8, 0);
             cancelBtn.Click += (s, e) => dlg.DialogResult = false;
             btnRow.Children.Add(cancelBtn);
 
-            Button okBtn = MakeStyledButton("적용하기", "#2563EB", "#FFFFFF", 13, 34);
+            Button okBtn = MakeStyledButton("적용하기", "#2563EB", "#FFFFFF", 13, 32);
             okBtn.Padding = new Thickness(18, 0, 18, 0);
             okBtn.Click += (s, e) => dlg.DialogResult = true;
             btnRow.Children.Add(okBtn);
@@ -2281,7 +2304,7 @@ namespace StrikeRoulette
             {
                 _itemListPanel.Children.Add(new TextBlock
                 {
-                    Text = "항목이 비어 있습니다.\n위 입력창에 항목을 입력하고 Enter를 누르거나,\n프리셋 보관함에서 내장 프리셋을 선택해 보세요.",
+                    Text = "항목이 비어 있습니다.\n위 입력창에 항목을 입력하고 Enter를 누르거나,\n프리셋을 선택해 보세요.",
                     FontSize = 12,
                     Foreground = BrushFromHex("#64748B"),
                     TextAlignment = TextAlignment.Center,
@@ -2402,18 +2425,15 @@ namespace StrikeRoulette
                     rowGrid.Children.Add(hitBadge);
                 }
 
-                Button delBtn = new Button
-                {
-                    Content = "✕",
-                    Background = Brushes.Transparent,
-                    BorderThickness = new Thickness(0),
-                    Foreground = BrushFromHex("#64748B"),
-                    FontSize = 12,
-                    Cursor = Cursors.Hand,
-                    Focusable = false,
-                    Padding = new Thickness(4, 0, 4, 0),
-                    VerticalAlignment = VerticalAlignment.Center
-                };
+                // 웹 .icon-btn: 투명 + 14px x 아이콘
+                Button delBtn = MakeStyledButton("", "#00000000", "#85858B", 12, 24);
+                delBtn.BorderThickness = new Thickness(0);
+                delBtn.Width = 24;
+                delBtn.Padding = new Thickness(0);
+                delBtn.HorizontalContentAlignment = HorizontalAlignment.Center;
+                delBtn.Content = UiKit.Icon("x", 14);
+                delBtn.ToolTip = "삭제";
+                delBtn.VerticalAlignment = VerticalAlignment.Center;
                 delBtn.Click += (s, e) =>
                 {
                     items.RemoveAt(idx);
@@ -2515,13 +2535,14 @@ namespace StrikeRoulette
                 Button b = isStreakBtn ? _targetButtons[i] : _bestOfButtons[i - _targetButtons.Count];
                 int val = (int)b.Tag;
                 bool active = (val == (isStreakBtn ? _state.TargetStreak : _state.BestOfWins));
-                b.Background = BrushFromHex(active ? "#2563EB" : "#1E293B");
+                b.Background = BrushFromHex(active ? "#232325" : "#19191B");
+                b.BorderBrush = active ? BrushFromHex("#4F5FE6") : new SolidColorBrush(Color.FromArgb(20, 237, 237, 237));
                 b.Foreground = active ? Brushes.White : BrushFromHex("#94A3B8");
                 b.FontWeight = active ? FontWeights.Bold : FontWeights.Normal;
             }
             if (_autoSpinButton != null && !_isAutoSpinning && _rouletteMode != 2)
             {
-                _autoSpinButton.Content = AutoSpinIdleLabel();
+                ApplyAutoSpinContent();
             }
         }
 
@@ -2539,7 +2560,8 @@ namespace StrikeRoulette
                 Button b = _speedButtons[i];
                 int val = (int)b.Tag;
                 bool active = (val == _state.SpinSpeedMode);
-                b.Background = BrushFromHex(active ? "#3B82F6" : "#0F172A");
+                b.Background = BrushFromHex(active ? "#232325" : "#19191B");
+                b.BorderBrush = active ? BrushFromHex("#4F5FE6") : new SolidColorBrush(Color.FromArgb(20, 237, 237, 237));
                 b.Foreground = active ? Brushes.White : BrushFromHex("#94A3B8");
                 b.FontWeight = active ? FontWeights.Bold : FontWeights.Normal;
             }
@@ -2621,8 +2643,7 @@ namespace StrikeRoulette
             }
 
             _isAutoSpinning = true;
-            _autoSpinButton.Content = "⏹ 자동 중지 (Esc)";
-            _autoSpinButton.Background = BrushFromHex("#DC2626");
+            ApplyAutoSpinContent();
 
             if (!_isSpinning)
             {
@@ -2636,8 +2657,7 @@ namespace StrikeRoulette
             if (_autoSpinNextTimer != null) _autoSpinNextTimer.Stop();
             if (_autoSpinButton != null && _rouletteMode != 2)
             {
-                _autoSpinButton.Content = AutoSpinIdleLabel();
-                _autoSpinButton.Background = BrushFromHex("#059669");
+                ApplyAutoSpinContent();
             }
         }
 
@@ -2693,7 +2713,7 @@ namespace StrikeRoulette
 
             _isSpinning = true;
             _spinStopwatch = Stopwatch.StartNew();
-            _spinButton.Content = "⏩ 즉시 멈추기 (Space)";
+            UiKit.SetContent(_spinButton, "forward", "즉시 멈추기", "Space");
             _spinButton.Background = BrushFromHex("#4F46E5");
         }
 
@@ -2741,7 +2761,7 @@ namespace StrikeRoulette
             _wheelControl.WheelRotationDeg = _spinTargetAngle % 36000.0;
             _wheelControl.NeedleKickDeg = -8.0;
 
-            _spinButton.Content = "▶ 돌리기 (Space)";
+            UiKit.SetContent(_spinButton, "play", "돌리기", "Space");
             _spinButton.Background = BrushFromHex("#2563EB");
 
             int winIdx = _plannedWinningSliceIdx;
@@ -2973,7 +2993,7 @@ namespace StrikeRoulette
                     _candidateNameText.Text = "대기 중";
                     _candidateNameText.Foreground = BrushFromHex("#94A3B8");
                     _candidateTagBorder.Visibility = Visibility.Collapsed;
-                    _scoreboardStatusText.Text = "단판 모드(연속 OFF) — 1번 돌린 결과가 바로 당첨됩니다!";
+                    _scoreboardStatusText.Text = "단판 모드 — 한 번 돌린 결과가 바로 당첨됩니다.";
                     _scoreboardStatusText.Foreground = BrushFromHex("#CBD5E1");
                 }
                 else
@@ -2985,7 +3005,7 @@ namespace StrikeRoulette
                     _candidateNameText.Foreground = BrushFromHex("#6EE7B7");
                     _candidateTagBorder.Visibility = Visibility.Visible;
                     _candidateTagBorder.Background = BrushFromHex("#059669");
-                    _candidateTagText.Text = "🎯 단판 당첨!";
+                    _candidateTagText.Text = "당첨";
 
                     Border winStar = new Border
                     {
@@ -3005,7 +3025,7 @@ namespace StrikeRoulette
                     };
                     _strikeLampsPanel.Children.Add(winStar);
 
-                    _scoreboardStatusText.Text = string.Format("🎯 단판 결과 확정: [{0}] 당첨!", _currentCandidate);
+                    _scoreboardStatusText.Text = string.Format("단판 결과 — [{0}] 당첨", _currentCandidate);
                     _scoreboardStatusText.Foreground = BrushFromHex("#34D399");
                 }
                 return;
@@ -3058,12 +3078,12 @@ namespace StrikeRoulette
                 if (isWin)
                 {
                     _candidateTagBorder.Background = BrushFromHex("#059669");
-                    _candidateTagText.Text = string.Format("🏆 {0}연속 달성!", streak);
+                    _candidateTagText.Text = string.Format("{0}연속 달성", streak);
                 }
                 else if (streak >= 2)
                 {
                     _candidateTagBorder.Background = BrushFromHex("#EA580C");
-                    _candidateTagText.Text = string.Format("🔥 {0}연속 적중!", streak);
+                    _candidateTagText.Text = string.Format("{0}연속 적중", streak);
                 }
                 else if (_lastWasCandidateSwitch)
                 {
@@ -3082,12 +3102,12 @@ namespace StrikeRoulette
 
             if (streak == 0)
             {
-                _scoreboardStatusText.Text = string.Format("목표 [{0}연속] 대기 중 — 스페이스바나 돌리기 버튼을 눌러주세요", target);
+                _scoreboardStatusText.Text = string.Format("목표 {0}연속 — Space 또는 돌리기 버튼을 눌러 시작하세요.", target);
                 _scoreboardStatusText.Foreground = BrushFromHex("#94A3B8");
             }
             else if (isWin)
             {
-                _scoreboardStatusText.Text = string.Format("🎉 삼진/당첨 확정!! [{0}] 항목이 {1}연속으로 뽑혔습니다!", _currentCandidate, streak);
+                _scoreboardStatusText.Text = string.Format("당첨 확정 — [{0}] 항목이 {1}연속으로 뽑혔습니다.", _currentCandidate, streak);
                 _scoreboardStatusText.Foreground = BrushFromHex("#34D399");
             }
             else if (streak == target - 1)
@@ -3095,12 +3115,12 @@ namespace StrikeRoulette
                 if (streak == 1 && target == 2)
                 {
                     string prefix = _lastWasCandidateSwitch ? "후보 교체 → " : "";
-                    _scoreboardStatusText.Text = string.Format("{0}[{1}] 1스트라이크! 다음 번에도 같으면 2연속 당첨 확정!", prefix, _currentCandidate);
+                    _scoreboardStatusText.Text = string.Format("{0}[{1}] 1스트라이크 — 다음에도 나오면 2연속 당첨 확정", prefix, _currentCandidate);
                     _scoreboardStatusText.Foreground = BrushFromHex("#FDE047");
                 }
                 else
                 {
-                    _scoreboardStatusText.Text = string.Format("🔥 리치!! [{0}] {1}연속 적중! 마지막 1번만 더 나오면 확정!", _currentCandidate, streak);
+                    _scoreboardStatusText.Text = string.Format("리치 — [{0}] {1}연속 적중, 한 번 더 나오면 확정", _currentCandidate, streak);
                     _scoreboardStatusText.Foreground = BrushFromHex("#FB923C");
                 }
             }
@@ -3122,10 +3142,11 @@ namespace StrikeRoulette
             {
                 bool lit = (i < litCount);
                 string fillHex;
-                if (!lit) fillHex = "#0B1120";
-                else if (isWin) fillHex = "#34D399";
-                else if (isHot) fillHex = "#FB923C";
-                else fillHex = "#FBBF24";
+                // 웹 .lamp: 꺼짐 = 테두리만, 점등 #E9C46A, 연속 #E8955A, 당첨 #4CC38A
+                if (!lit) fillHex = "#00000000";
+                else if (isWin) fillHex = "#4CC38A";
+                else if (isHot) fillHex = "#E8955A";
+                else fillHex = "#E9C46A";
 
                 Border lamp = new Border
                 {
@@ -3133,9 +3154,9 @@ namespace StrikeRoulette
                     Height = 28,
                     CornerRadius = new CornerRadius(14),
                     Background = BrushFromHex(fillHex),
-                    BorderBrush = BrushFromHex(lit ? fillHex : "#475569"),
-                    BorderThickness = new Thickness(1.5),
-                    Margin = new Thickness(3, 0, 3, 0)
+                    BorderBrush = BrushFromHex(lit ? fillHex : "#3A3A3E"),
+                    BorderThickness = new Thickness(lit ? 0 : 2),
+                    Margin = new Thickness(4, 0, 4, 0)
                 };
 
                 if (lit && isWin)
@@ -3143,9 +3164,9 @@ namespace StrikeRoulette
                     lamp.Child = new TextBlock
                     {
                         Text = "★",
-                        FontSize = 13,
+                        FontSize = 12,
                         FontWeight = FontWeights.Bold,
-                        Foreground = BrushFromHex("#064E3B"),
+                        Foreground = BrushFromHex("#10261B"),
                         HorizontalAlignment = HorizontalAlignment.Center,
                         VerticalAlignment = VerticalAlignment.Center
                     };
@@ -3196,7 +3217,7 @@ namespace StrikeRoulette
                 if (isWin)
                 {
                     _candidateTagBorder.Background = BrushFromHex("#059669");
-                    _candidateTagText.Text = string.Format("🏆 {0}선승!", need);
+                    _candidateTagText.Text = string.Format("{0}선승 달성", need);
                 }
                 else
                 {
@@ -3214,7 +3235,7 @@ namespace StrikeRoulette
             }
             else if (isWin)
             {
-                _scoreboardStatusText.Text = string.Format("🎉 [{0}] {1}선승 달성! ({2}판 만에 결정)", _currentCandidate, need, _matchGameNo);
+                _scoreboardStatusText.Text = string.Format("[{0}] {1}선승 달성 · {2}판 만에 결정", _currentCandidate, need, _matchGameNo);
                 _scoreboardStatusText.Foreground = BrushFromHex("#34D399");
             }
             else
@@ -3271,7 +3292,7 @@ namespace StrikeRoulette
             {
                 Text = "#" + rec.SpinNumber,
                 FontSize = 11.5,
-                FontFamily = new FontFamily("Consolas, Malgun Gothic"),
+                FontFamily = UiKit.MonoFont,
                 Foreground = BrushFromHex("#64748B"),
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(0, 0, 4, 0)
@@ -3341,27 +3362,27 @@ namespace StrikeRoulette
             string badgeFg;
             if (rec.WasSingleMode)
             {
-                badgeText = "🎯 당첨!";
+                badgeText = "당첨";
                 badgeBg = "#059669";
                 badgeFg = "#FFFFFF";
             }
             else if (rec.WasBestOf)
             {
                 badgeText = isWin
-                    ? string.Format("🏆 {0}선승!", rec.TargetAtSpin)
+                    ? string.Format("{0}선승 달성", rec.TargetAtSpin)
                     : string.Format("{0}판 · {1}승", rec.GameNo, rec.StreakCount);
                 badgeBg = isWin ? "#059669" : (isMulti ? "#D97706" : "#1E293B");
                 badgeFg = (isWin || isMulti) ? "#FFFFFF" : "#94A3B8";
             }
             else if (isWin)
             {
-                badgeText = string.Format("🏆 {0}연속!", rec.StreakCount);
+                badgeText = string.Format("{0}연속 달성", rec.StreakCount);
                 badgeBg = "#059669";
                 badgeFg = "#FFFFFF";
             }
             else if (isMulti)
             {
-                badgeText = string.Format("🔥 {0}연속", rec.StreakCount);
+                badgeText = string.Format("{0}연속", rec.StreakCount);
                 badgeBg = "#D97706";
                 badgeFg = "#FFFFFF";
             }
@@ -3390,20 +3411,12 @@ namespace StrikeRoulette
             Grid.SetColumn(pill, 4);
             g.Children.Add(pill);
 
-            Button rowMemoBtn = new Button
-            {
-                Content = "+메모",
-                Background = BrushFromHex("#1E293B"),
-                Foreground = BrushFromHex("#93C5FD"),
-                BorderBrush = BrushFromHex("#334155"),
-                BorderThickness = new Thickness(1),
-                FontSize = 10.5,
-                Padding = new Thickness(5, 1, 5, 1),
-                Cursor = Cursors.Hand,
-                Focusable = false,
-                VerticalAlignment = VerticalAlignment.Center,
-                ToolTip = "이 결과를 아래 메모장에 추가합니다"
-            };
+            Button rowMemoBtn = MakeStyledButton("", "#232325", "#EDEDED", 12, 24);
+            rowMemoBtn.FontWeight = FontWeights.Medium;
+            rowMemoBtn.Padding = new Thickness(6, 0, 8, 0);
+            rowMemoBtn.VerticalAlignment = VerticalAlignment.Center;
+            rowMemoBtn.ToolTip = "이 결과를 아래 메모장에 추가합니다";
+            UiKit.SetContent(rowMemoBtn, "plus", "메모", null);
             SpinRecord capturedRec = rec;
             rowMemoBtn.Click += (s, e) => AppendSpinRecordToMemoManual(capturedRec);
             Grid.SetColumn(rowMemoBtn, 5);
@@ -3658,7 +3671,7 @@ namespace StrikeRoulette
             try
             {
                 Clipboard.SetText(_memoTextBox.Text ?? "");
-                _copyFeedbackText.Text = "✔ 클립보드에 복사됨!";
+                _copyFeedbackText.Text = "클립보드에 복사했습니다";
             }
             catch { }
         }
@@ -3687,10 +3700,11 @@ namespace StrikeRoulette
         {
             return new Border
             {
-                // Borderless floating card: separation comes from surface tone, not outlines
+                // 웹 .card와 동일: 표면 #19191B + 머리카락 선, 반경 12, 안쪽 16
                 Background = BrushFromHex("#1E293B"),
-                BorderThickness = new Thickness(0),
-                CornerRadius = new CornerRadius(16),
+                BorderBrush = new SolidColorBrush(Color.FromArgb(20, 237, 237, 237)),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(12),
                 Padding = new Thickness(16)
             };
         }
@@ -3702,10 +3716,11 @@ namespace StrikeRoulette
                 Content = text,
                 Height = height,
                 FontSize = fontSize,
-                FontWeight = FontWeights.Bold,
+                FontWeight = FontWeights.SemiBold,
                 Background = BrushFromHex(bgHex),
                 Foreground = BrushFromHex(fgHex),
-                BorderThickness = new Thickness(0),
+                BorderBrush = new SolidColorBrush(Color.FromArgb(20, 237, 237, 237)),
+                BorderThickness = new Thickness(1),
                 Cursor = Cursors.Hand,
                 Focusable = false
             };
@@ -3717,6 +3732,8 @@ namespace StrikeRoulette
             FrameworkElementFactory border = new FrameworkElementFactory(typeof(Border));
             border.Name = "btnBorder";
             border.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Control.BackgroundProperty));
+            border.SetValue(Border.BorderBrushProperty, new TemplateBindingExtension(Control.BorderBrushProperty));
+            border.SetValue(Border.BorderThicknessProperty, new TemplateBindingExtension(Control.BorderThicknessProperty));
             border.SetValue(Border.CornerRadiusProperty, new CornerRadius(8));
             root.AppendChild(border);
 
@@ -3750,9 +3767,9 @@ namespace StrikeRoulette
 
         internal Button MakeSmallButton(string text, string bgHex, string fgHex)
         {
-            Button b = MakeStyledButton(text, bgHex, fgHex, 11.5, 27);
-            b.FontWeight = FontWeights.SemiBold;
-            b.Padding = new Thickness(9, 2, 9, 2);
+            Button b = MakeStyledButton(text, bgHex, fgHex, 12.5, 28);
+            b.FontWeight = FontWeights.Medium;
+            b.Padding = new Thickness(10, 0, 10, 0);
             return b;
         }
 
@@ -3766,7 +3783,7 @@ namespace StrikeRoulette
                 WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 Owner = this,
                 Background = BrushFromHex("#1E293B"),
-                FontFamily = new FontFamily("Malgun Gothic"),
+                FontFamily = UiKit.AppFont,
                 ResizeMode = ResizeMode.CanResize
             };
 
@@ -3808,13 +3825,13 @@ namespace StrikeRoulette
                 HorizontalAlignment = HorizontalAlignment.Right,
                 Margin = new Thickness(0, 10, 0, 0)
             };
-            Button cancelBtn = MakeStyledButton("취소", "#475569", "#FFFFFF", 13, 34);
+            Button cancelBtn = MakeStyledButton("취소", "#232325", "#EDEDED", 13, 32);
             cancelBtn.Padding = new Thickness(16, 0, 16, 0);
             cancelBtn.Margin = new Thickness(0, 0, 8, 0);
             cancelBtn.Click += (s, e) => dlg.DialogResult = false;
             btnRow.Children.Add(cancelBtn);
 
-            Button okBtn = MakeStyledButton("적용하기", "#2563EB", "#FFFFFF", 13, 34);
+            Button okBtn = MakeStyledButton("적용하기", "#2563EB", "#FFFFFF", 13, 32);
             okBtn.Padding = new Thickness(18, 0, 18, 0);
             okBtn.Click += (s, e) => dlg.DialogResult = true;
             btnRow.Children.Add(okBtn);
@@ -3839,7 +3856,7 @@ namespace StrikeRoulette
                 WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 Owner = this,
                 Background = BrushFromHex("#1E293B"),
-                FontFamily = new FontFamily("Malgun Gothic"),
+                FontFamily = UiKit.AppFont,
                 ResizeMode = ResizeMode.NoResize
             };
 
@@ -3878,7 +3895,7 @@ namespace StrikeRoulette
                 HorizontalAlignment = HorizontalAlignment.Right,
                 Margin = new Thickness(0, 14, 0, 0)
             };
-            Button cancel = MakeSmallButton("취소", "#475569", "#FFFFFF");
+            Button cancel = MakeSmallButton("취소", "#232325", "#EDEDED");
             cancel.Margin = new Thickness(0, 0, 8, 0);
             cancel.Click += (s, e) => dlg.DialogResult = false;
             btns.Children.Add(cancel);
@@ -3894,27 +3911,38 @@ namespace StrikeRoulette
             return dlg.ShowDialog() == true ? tb.Text : null;
         }
 
-        // v1.2 디자인: 모든 탭이 이 함수를 거치므로 여기서 남색 slate 팔레트를 중립 그래파이트 + 단일 인디고 액센트로 일괄 치환
+        // v2.1 디자인 (웹 v2.1 style.css :root와 동일한 값). 모든 탭이 이 함수를 거치므로 여기서 일괄 치환.
+        // 테이블(크롬)은 그래파이트, 강조는 인디고 하나, 의미 색(초록=당첨, 주황=리치, 빨강=초과)은 톤을 낮춤.
         private static readonly Dictionary<string, string> ThemeMap = new Dictionary<string, string>
         {
-            // Neutrals (navy slate → graphite)
-            { "#0B1120", "#0D0E11" }, { "#0F172A", "#111216" }, { "#111827", "#15161A" },
-            { "#131C31", "#16171B" }, { "#131C2E", "#15161A" }, { "#151F32", "#18191E" },
-            { "#111E3B", "#171A26" }, { "#0F1E3A", "#171A26" }, { "#1E293B", "#1A1B20" },
-            { "#26334D", "#2A2C33" }, { "#334155", "#2A2C33" }, { "#475569", "#3A3D46" },
-            { "#64748B", "#6E727D" }, { "#94A3B8", "#A0A3AC" }, { "#CBD5E1", "#CDCFD4" },
-            { "#E2E8F0", "#E6E7EA" }, { "#F1F5F9", "#F4F4F6" }, { "#F8FAFC", "#F4F4F6" },
-            // Blues → single indigo accent
-            { "#2563EB", "#5B6CF0" }, { "#3B82F6", "#6878F2" }, { "#1D4ED8", "#4A5BE0" },
-            { "#4F46E5", "#4351D6" }, { "#38BDF8", "#8B97F7" }, { "#93C5FD", "#A9B3FA" },
-            { "#172554", "#1C1F3A" }, { "#1E3A8A", "#2A3170" },
-            // Greens / ambers / reds / violet (slightly desaturated)
-            { "#059669", "#2E9A6B" }, { "#10B981", "#3DB47F" }, { "#34D399", "#6CCB9E" },
-            { "#6EE7B7", "#95DDBB" }, { "#071F18", "#12201A" }, { "#0A2E23", "#14251E" },
-            { "#064E3B", "#0F3B2B" }, { "#D97706", "#C98A2E" }, { "#F59E0B", "#E0A243" },
-            { "#FBBF24", "#EDBB5A" }, { "#FB923C", "#E89A5E" }, { "#EA580C", "#D2763A" },
-            { "#1C1408", "#211C12" }, { "#291B0C", "#231D14" }, { "#FDE68A", "#F4D99A" },
-            { "#DC2626", "#D24C4C" }, { "#FCA5A5", "#EFA3A3" }, { "#7C3AED", "#7A62E8" }
+            // 표면: sidebar #0F0F10 / page #141415 / card #19191B / raised #232325 / sunken #111112
+            { "#0B1120", "#0F0F10" }, { "#0F172A", "#141415" }, { "#111827", "#111112" },
+            { "#131C31", "#111112" }, { "#131C2E", "#111112" }, { "#151F32", "#19191B" },
+            { "#111E3B", "#171A26" }, { "#0F1E3A", "#19191B" }, { "#1E293B", "#19191B" },
+            { "#26334D", "#2A2A2D" }, { "#334155", "#2A2A2D" }, { "#475569", "#3A3A3E" },
+            // 글자 3단계: #EDEDED / #A1A1A6 / #85858B
+            { "#64748B", "#85858B" }, { "#94A3B8", "#A1A1A6" }, { "#CBD5E1", "#A1A1A6" },
+            { "#E2E8F0", "#EDEDED" }, { "#F1F5F9", "#EDEDED" }, { "#F8FAFC", "#EDEDED" },
+            // 강조: 인디고 #4F5FE6 (흰 글자 대비 5:1), 글자용 #A9B3FA
+            { "#2563EB", "#4F5FE6" }, { "#3B82F6", "#4F5FE6" }, { "#1D4ED8", "#4F5FE6" },
+            { "#4F46E5", "#3D4BC4" }, { "#38BDF8", "#A9B3FA" }, { "#93C5FD", "#A9B3FA" },
+            { "#172554", "#1D2040" }, { "#1E3A8A", "#2A2A2D" }, { "#29467E", "#2E3566" },
+            { "#BFDBFE", "#C7CDFB" }, { "#BAE6FD", "#C7CDFB" }, { "#0284C7", "#4F5FE6" },
+            { "#0EA5E9", "#4F5FE6" }, { "#7DD3FC", "#A1A1A6" }, { "#C4B5FD", "#EDEDED" },
+            { "#312E81", "#232325" }, { "#C7D2FE", "#EDEDED" }, { "#1E1B4B", "#1D2040" },
+            { "#8B5CF6", "#2A2A2D" }, { "#7C3AED", "#4F5FE6" },
+            // 당첨(초록) #4CC38A
+            { "#059669", "#24533F" }, { "#10B981", "#4CC38A" }, { "#34D399", "#4CC38A" },
+            { "#6EE7B7", "#4CC38A" }, { "#071F18", "#18261F" }, { "#0A2E23", "#18261F" },
+            { "#064E3B", "#1F3A2D" }, { "#065F46", "#2A2A2D" }, { "#A7F3D0", "#9FD8BB" },
+            // 리치/연속(주황·노랑) #E0A243 계열
+            { "#D97706", "#7A5418" }, { "#F59E0B", "#E0A243" }, { "#FBBF24", "#E9C46A" },
+            { "#FB923C", "#E8955A" }, { "#EA580C", "#8A4A22" }, { "#1C1408", "#211C12" },
+            { "#291B0C", "#211C12" }, { "#FDE68A", "#F4E6B8" }, { "#78350F", "#3A2E10" },
+            { "#FDE047", "#E9C46A" }, { "#3B2F0B", "#2E2814" }, { "#92400E", "#3A2E10" },
+            // 경고(빨강) #E5484D
+            { "#DC2626", "#5A2326" }, { "#FCA5A5", "#A1A1A6" }, { "#F87171", "#E5484D" },
+            { "#EF4444", "#E5484D" }, { "#7F1D1D", "#4A1D20" }, { "#FECACA", "#F2A7A9" }
         };
 
         internal static SolidColorBrush BrushFromHex(string hex)
@@ -3925,6 +3953,168 @@ namespace StrikeRoulette
             SolidColorBrush b = new SolidColorBrush(c);
             b.Freeze();
             return b;
+        }
+    }
+
+    // =========================================================================
+    // v2.1 UI kit (웹 v2.1과 동일): 내장 Pretendard, lucide 선 아이콘, 단축키 키캡
+    // =========================================================================
+    internal static class UiKit
+    {
+        private static FontFamily _font;
+
+        // exe 리소스(StrikeRoulette_build.g.resources)의 Pretendard, 없으면 맑은 고딕
+        public static FontFamily AppFont
+        {
+            get
+            {
+                if (_font == null)
+                {
+                    try
+                    {
+                        _font = new FontFamily(new Uri("pack://application:,,,/"), "./fonts/#Pretendard, Malgun Gothic");
+                    }
+                    catch
+                    {
+                        _font = new FontFamily("Malgun Gothic");
+                    }
+                }
+                return _font;
+            }
+        }
+
+        public static readonly FontFamily MonoFont = new FontFamily("Consolas, Malgun Gothic");
+
+        // 실제로 Pretendard 글리프를 읽을 수 있는지 (대체 글꼴로 조용히 넘어가는 것을 가려내기 위함)
+        public static bool IsEmbeddedFontLoaded()
+        {
+            try
+            {
+                foreach (Typeface tf in AppFont.GetTypefaces())
+                {
+                    GlyphTypeface g;
+                    if (tf.TryGetGlyphTypeface(out g) && g.FamilyNames.Values.Any(n => n.IndexOf("Pretendard", StringComparison.OrdinalIgnoreCase) >= 0))
+                        return true;
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        // lucide-static 1.94.0 (ISC) 도형을 WPF 경로 문법으로 옮긴 것. circle/rect는 원호 경로로 바꿈.
+        private static readonly Dictionary<string, string> IconPaths = new Dictionary<string, string>
+        {
+            { "roulette", "M2,12 A10,10 0 1 1 22,12 A10,10 0 1 1 2,12 M6,12 C6,10.3 6.7,8.8 7.8,7.8 M10,12 A2,2 0 1 1 14,12 A2,2 0 1 1 10,12 M18,12 C18,13.7 17.3,15.2 16.2,16.2" },
+            { "ladder", "M9,5 H17.5 A1,1 0 0 1 17.5,12 H6.5 A1,1 0 0 0 6.5,19 H15 M15,19 A3,3 0 1 1 21,19 A3,3 0 1 1 15,19 M3,5 A3,3 0 1 1 9,5 A3,3 0 1 1 3,5" },
+            { "ticket", "M2,9 A3,3 0 0 1 2,15 V17 A2,2 0 0 0 4,19 H20 A2,2 0 0 0 22,17 V15 A3,3 0 0 1 22,9 V7 A2,2 0 0 0 20,5 H4 A2,2 0 0 0 2,7 Z M13,5 V7 M13,17 V19 M13,11 V13" },
+            { "users", "M16,21 V19 A4,4 0 0 0 12,15 H6 A4,4 0 0 0 2,19 V21 M16,3.128 A4,4 0 0 1 16,10.872 M22,21 V19 A4,4 0 0 0 19,15.13 M5,7 A4,4 0 1 1 13,7 A4,4 0 1 1 5,7" },
+            { "play", "M5,5 A2,2 0 0 1 8.008,3.272 L20.005,10.27 A2,2 0 0 1 20.008,13.728 L8.008,20.728 A2,2 0 0 1 5,19 Z" },
+            { "forward", "M12,6 A2,2 0 0 1 15.414,4.586 L21.414,10.586 A2,2 0 0 1 21.414,13.414 L15.414,19.414 A2,2 0 0 1 12,18 Z M2,6 A2,2 0 0 1 5.414,4.586 L11.414,10.586 A2,2 0 0 1 11.414,13.414 L5.414,19.414 A2,2 0 0 1 2,18 Z" },
+            { "zap", "M15.914,4 A1.5,1.5 0 0 0 13.44,2.439 L4.44,11.439 A1.5,1.5 0 0 0 5.5,14 H9.502 A0.5,0.5 0 0 1 9.973,14.666 L8.086,20 A1.5,1.5 0 0 0 10.561,21.56 L19.561,12.56 A1.5,1.5 0 0 0 18.5,10 H14.503 A0.5,0.5 0 0 1 14.031,9.333 Z" },
+            { "stop", "M5,3 H19 A2,2 0 0 1 21,5 V19 A2,2 0 0 1 19,21 H5 A2,2 0 0 1 3,19 V5 A2,2 0 0 1 5,3 Z" },
+            { "rotate", "M3,12 A9,9 0 1 0 12,3 A9.75,9.75 0 0 0 5.26,5.74 L3,8 M3,3 V8 H8" },
+            { "shuffle", "M18,14 L22,18 L18,22 M18,2 L22,6 L18,10 M2,18 H3.973 A4,4 0 0 0 7.273,16.3 L12.727,7.7 A4,4 0 0 1 16.027,6 H22 M2,6 H3.972 A4,4 0 0 1 7.572,8.2 M22,18 H15.959 A4,4 0 0 1 12.659,16.2 L12.3,15.75" },
+            { "eye", "M2.062,12.348 A1,1 0 0 1 2.062,11.652 A10.75,10.75 0 0 1 21.938,11.652 A1,1 0 0 1 21.938,12.348 A10.75,10.75 0 0 1 2.062,12.348 M9,12 A3,3 0 1 1 15,12 A3,3 0 1 1 9,12" },
+            { "copy", "M10,8 H20 A2,2 0 0 1 22,10 V20 A2,2 0 0 1 20,22 H10 A2,2 0 0 1 8,20 V10 A2,2 0 0 1 10,8 Z M4,16 C2.9,16 2,15.1 2,14 V4 C2,2.9 2.9,2 4,2 H14 C15.1,2 16,2.9 16,4" },
+            { "plus", "M5,12 H19 M12,5 V19" },
+            { "x", "M18,6 L6,18 M6,6 L18,18" },
+            { "pencil", "M21.174,6.812 A1,1 0 0 0 17.188,2.825 L3.842,16.174 A2,2 0 0 0 3.342,17.004 L2.021,21.356 A0.5,0.5 0 0 0 2.644,21.978 L6.997,20.658 A2,2 0 0 0 7.827,20.161 Z M15,5 L19,9" },
+            { "crown", "M11.562,3.266 A0.5,0.5 0 0 1 12.438,3.266 L15.39,8.87 A1,1 0 0 0 16.906,9.164 L21.183,5.5 A0.5,0.5 0 0 1 21.981,6.019 L19.147,16.265 A1,1 0 0 1 18.191,16.999 H5.81 A1,1 0 0 1 4.853,16.265 L2.02,6.02 A0.5,0.5 0 0 1 2.818,5.501 L7.094,9.165 A1,1 0 0 0 8.61,8.871 Z M5,21 H19" }
+        };
+
+        private static readonly Dictionary<string, Geometry> _geoCache = new Dictionary<string, Geometry>();
+
+        // 16px 선 아이콘. 색은 부모 글자색(TextElement.Foreground)을 따른다.
+        public static FrameworkElement Icon(string name, double size)
+        {
+            Geometry geo;
+            if (!_geoCache.TryGetValue(name, out geo))
+            {
+                string d;
+                geo = IconPaths.TryGetValue(name, out d) ? Geometry.Parse(d) : Geometry.Empty;
+                if (geo.CanFreeze) geo.Freeze();
+                _geoCache[name] = geo;
+            }
+            System.Windows.Shapes.Path p = new System.Windows.Shapes.Path
+            {
+                Data = geo,
+                StrokeThickness = 2.25,
+                StrokeStartLineCap = PenLineCap.Round,
+                StrokeEndLineCap = PenLineCap.Round,
+                StrokeLineJoin = PenLineJoin.Round,
+                Width = 24,
+                Height = 24
+            };
+            p.SetBinding(Shape.StrokeProperty, new System.Windows.Data.Binding
+            {
+                Path = new PropertyPath(TextElement.ForegroundProperty),
+                RelativeSource = System.Windows.Data.RelativeSource.Self
+            });
+            Canvas c = new Canvas { Width = 24, Height = 24 };
+            c.Children.Add(p);
+            return new Viewbox { Width = size, Height = size, Child = c, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
+        }
+
+        public static FrameworkElement Icon(string name)
+        {
+            return Icon(name, 16);
+        }
+
+        // 단축키 키캡 (이 앱의 시그니처)
+        public static Border Kbd(string key, bool onButton)
+        {
+            return new Border
+            {
+                MinWidth = 20,
+                Height = 20,
+                Padding = new Thickness(5, 0, 5, 0),
+                CornerRadius = new CornerRadius(4),
+                BorderThickness = new Thickness(1, 1, 1, 2),
+                BorderBrush = new SolidColorBrush(onButton ? Color.FromArgb(41, 255, 255, 255) : Color.FromArgb(36, 237, 237, 237)),
+                Background = new SolidColorBrush(onButton ? Color.FromArgb(46, 0, 0, 0) : Color.FromRgb(35, 35, 37)),
+                Margin = new Thickness(onButton ? 6 : 2, 0, 2, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+                Child = new TextBlock
+                {
+                    Text = key,
+                    FontFamily = MonoFont,
+                    FontSize = 11,
+                    FontWeight = FontWeights.Normal,
+                    Foreground = new SolidColorBrush(onButton ? Color.FromArgb(217, 255, 255, 255) : Color.FromRgb(161, 161, 166)),
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center
+                }
+            };
+        }
+
+        // 버튼 내용 = [아이콘] 글자 [키캡]. 아이콘/키캡은 null이면 생략.
+        public static void SetContent(Button b, string icon, string text, string key)
+        {
+            StackPanel sp = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            if (icon != null)
+            {
+                FrameworkElement ic = Icon(icon, b.FontSize >= 14 ? 16 : 14);
+                ic.Margin = new Thickness(0, 0, string.IsNullOrEmpty(text) ? 0 : 8, 0);
+                sp.Children.Add(ic);
+            }
+            if (!string.IsNullOrEmpty(text))
+            {
+                sp.Children.Add(new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+            }
+            if (key != null) sp.Children.Add(Kbd(key, true));
+            b.Content = sp;
+        }
+
+        // 페이지 제목 아래 안내: "Space 돌리기 · A 자동" 형태 (키캡 + 글자 조각)
+        // parts: 짝수 번째 = 키(빈 문자열이면 생략), 홀수 번째 = 설명
+        public static void FillHint(TextBlock tb, params string[] parts)
+        {
+            tb.Inlines.Clear();
+            for (int i = 0; i + 1 < parts.Length; i += 2)
+            {
+                if (!string.IsNullOrEmpty(parts[i])) tb.Inlines.Add(new InlineUIContainer(Kbd(parts[i], false)) { BaselineAlignment = BaselineAlignment.Center });
+                tb.Inlines.Add(new Run(parts[i + 1]));
+            }
         }
     }
 
@@ -4067,7 +4257,6 @@ namespace StrikeRoulette
 
   <Style TargetType='ToolTip'>
     <Setter Property='Foreground' Value='#E6E7EA'/>
-    <Setter Property='FontFamily' Value='Malgun Gothic'/>
     <Setter Property='FontSize' Value='12'/>
     <Setter Property='MaxWidth' Value='380'/>
     <Setter Property='HasDropShadow' Value='False'/>
@@ -4091,7 +4280,10 @@ namespace StrikeRoulette
         {
             Application app = Application.Current;
             if (app == null) return;
-            app.Resources.MergedDictionaries.Add((ResourceDictionary)System.Windows.Markup.XamlReader.Parse(StylesXaml));
+            ResourceDictionary dict = (ResourceDictionary)System.Windows.Markup.XamlReader.Parse(StylesXaml);
+            Style tipStyle = dict[typeof(ToolTip)] as Style;
+            if (tipStyle != null && !tipStyle.IsSealed) tipStyle.Setters.Add(new Setter(Control.FontFamilyProperty, UiKit.AppFont));
+            app.Resources.MergedDictionaries.Add(dict);
             // Every window (main + 일괄 편집 등 대화상자) gets the dark caption
             EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
                 new RoutedEventHandler((s, e) => { Window w = s as Window; if (w != null) ApplyDarkTitleBar(w); }));

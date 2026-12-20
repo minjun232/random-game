@@ -4,6 +4,7 @@ using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -169,7 +170,7 @@ namespace StrikeRoulette
                 Padding = new Thickness(4)
             };
             UniformGrid modeGrid = new UniformGrid { Rows = 1, Columns = 3 };
-            string[] modeTitles = new string[] { "🎯 당첨·꽝", "🔢 순서 뽑기", "✏️ 직접 편집" };
+            string[] modeTitles = new string[] { "당첨·꽝", "순서 뽑기", "직접 편집" };
             _modeButtons.Clear();
             for (int m = 0; m < 3; m++)
             {
@@ -245,7 +246,7 @@ namespace StrikeRoulette
             for (int i = 0; i < chipTexts.Length; i++)
             {
                 int ci = i;
-                Button cb = _host.MakeSmallButton(chipTexts[i], "#334155", "#FDE68A");
+                Button cb = _host.MakeSmallButton(chipTexts[i], "#232325", "#EDEDED");
                 cb.Margin = new Thickness(0, 0, 5, 4);
                 cb.Click += (s, e) =>
                 {
@@ -312,7 +313,7 @@ namespace StrikeRoulette
             });
 
             UniformGrid fmtRow = new UniformGrid { Rows = 1, Columns = 2, Margin = new Thickness(0, 0, 0, 8) };
-            _orderNumFmtBtn = _host.MakeSmallButton("1번 ~ N번 (순서)", "#2563EB", "#FFFFFF");
+            _orderNumFmtBtn = _host.MakeSmallButton("1번 ~ N번 (순서)", "#232325", "#EDEDED");
             _orderNumFmtBtn.Height = 29;
             _orderNumFmtBtn.Margin = new Thickness(0, 0, 4, 0);
             _orderNumFmtBtn.Click += (s, e) =>
@@ -323,7 +324,7 @@ namespace StrikeRoulette
                 _host.FocusMainWindowForShortcuts();
             };
 
-            _orderRankFmtBtn = _host.MakeSmallButton("1등 ~ N등 (순위)", "#1E293B", "#CBD5E1");
+            _orderRankFmtBtn = _host.MakeSmallButton("1등 ~ N등 (순위)", "#111112", "#A1A1A6");
             _orderRankFmtBtn.Height = 29;
             _orderRankFmtBtn.Margin = new Thickness(4, 0, 0, 0);
             _orderRankFmtBtn.Click += (s, e) =>
@@ -370,7 +371,8 @@ namespace StrikeRoulette
             };
             customInner.Children.Add(_customSummaryText);
 
-            Button openCustomBtn = _host.MakeStyledButton("📝 제비 문구 목록 편집하기", "#6D28D9", "#FFFFFF", 12.5, 34);
+            Button openCustomBtn = _host.MakeStyledButton("", "#232325", "#EDEDED", 13, 32);
+            UiKit.SetContent(openCustomBtn, "pencil", "제비 문구 편집", null);
             openCustomBtn.Click += (s, e) => OpenCustomLotsDialog();
             customInner.Children.Add(openCustomBtn);
             customCard.Child = customInner;
@@ -390,7 +392,7 @@ namespace StrikeRoulette
                 Padding = new Thickness(10, 8, 10, 8)
             };
             DockPanel dDock = new DockPanel();
-            Button editDrawerBtn = _host.MakeSmallButton("명단 설정", "#334155", "#93C5FD");
+            Button editDrawerBtn = _host.MakeSmallButton("명단 설정", "#232325", "#EDEDED");
             editDrawerBtn.Click += (s, e) => OpenDrawerNamesDialog();
             DockPanel.SetDock(editDrawerBtn, Dock.Right);
             dDock.Children.Add(editDrawerBtn);
@@ -411,7 +413,8 @@ namespace StrikeRoulette
             SetRow(sv, 1);
             g.Children.Add(sv);
 
-            Button applyShuffleBtn = _host.MakeStyledButton("🎲 설정대로 제비 새로 섞기", "#D97706", "#FFFFFF", 13.5, 40);
+            Button applyShuffleBtn = _host.MakeStyledButton("", "#232325", "#EDEDED", 15, 44);
+            UiKit.SetContent(applyShuffleBtn, "shuffle", "설정대로 새로 섞기", null);
             applyShuffleBtn.Margin = new Thickness(0, 10, 0, 0);
             applyShuffleBtn.Click += (s, e) =>
             {
@@ -438,7 +441,7 @@ namespace StrikeRoulette
             };
             DockPanel dp = new DockPanel();
             StackPanel btns = new StackPanel { Orientation = Orientation.Horizontal };
-            Button m = _host.MakeSmallButton("−", "#334155", "#FFFFFF");
+            Button m = _host.MakeSmallButton("−", "#232325", "#EDEDED");
             m.Width = 30;
             m.Click += (s, e) => onMinus();
 
@@ -447,13 +450,13 @@ namespace StrikeRoulette
                 Text = initVal,
                 FontSize = 13.5,
                 FontWeight = FontWeights.Bold,
-                Foreground = MainWindow.BrushFromHex("#FBBF24"),
+                Foreground = MainWindow.BrushFromHex("#EDEDED"),
                 Width = 50,
                 TextAlignment = TextAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
             };
 
-            Button p = _host.MakeSmallButton("+", "#2563EB", "#FFFFFF");
+            Button p = _host.MakeSmallButton("+", "#232325", "#EDEDED");
             p.Width = 30;
             p.Click += (s, e) => onPlus();
 
@@ -487,14 +490,14 @@ namespace StrikeRoulette
             DockPanel hdr = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
             TextBlock title = new TextBlock
             {
-                Text = "🎫 제비뽑기 보드",
+                Text = "제비뽑기 보드",
                 FontSize = 16,
                 FontWeight = FontWeights.Bold,
                 Foreground = Brushes.White,
                 VerticalAlignment = VerticalAlignment.Center
             };
 
-            _toggleHintBtn = _host.MakeSmallButton("남은 당첨 수 표시: ON", "#334155", "#E2E8F0");
+            _toggleHintBtn = _host.MakeSmallButton("남은 당첨 수 표시: ON", "#232325", "#EDEDED");
             _toggleHintBtn.Click += (s, e) =>
             {
                 _showRemainingSpecialHint = !_showRemainingSpecialHint;
@@ -536,7 +539,7 @@ namespace StrikeRoulette
 
             _boardStatusText = new TextBlock
             {
-                Text = "원하는 제비 카드를 직접 클릭하거나 Space를 눌러 뽑으세요!",
+                Text = "원하는 제비 카드를 직접 클릭하거나 Space를 눌러 뽑으세요.",
                 FontSize = 12.5,
                 Foreground = MainWindow.BrushFromHex("#E2E8F0"),
                 VerticalAlignment = VerticalAlignment.Center,
@@ -569,17 +572,20 @@ namespace StrikeRoulette
             botGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
             botGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.85, GridUnitType.Star) });
 
-            _drawOneBtn = _host.MakeStyledButton("👆 랜덤 1개 뽑기 (Space)", "#D97706", "#FFFFFF", 13.5, 42);
+            _drawOneBtn = _host.MakeStyledButton("", "#2563EB", "#FFFFFF", 14, 44);
+            UiKit.SetContent(_drawOneBtn, "ticket", "랜덤 1개 뽑기", "Space");
             _drawOneBtn.Click += (s, e) => HandleSpaceKey();
             SetColumn(_drawOneBtn, 0);
             botGrid.Children.Add(_drawOneBtn);
 
-            Button revealAllBtn = _host.MakeStyledButton("👀 남은 제비 모두 공개", "#334155", "#FFFFFF", 13, 42);
+            Button revealAllBtn = _host.MakeStyledButton("", "#232325", "#EDEDED", 14, 44);
+            UiKit.SetContent(revealAllBtn, "eye", "남은 제비 모두 공개", null);
             revealAllBtn.Click += (s, e) => RevealAllRemainingLots();
             SetColumn(revealAllBtn, 2);
             botGrid.Children.Add(revealAllBtn);
 
-            Button reshuffleBtn = _host.MakeStyledButton("🔄 다시 섞기", "#2563EB", "#FFFFFF", 13, 42);
+            Button reshuffleBtn = _host.MakeStyledButton("", "#232325", "#EDEDED", 14, 44);
+            UiKit.SetContent(reshuffleBtn, "rotate", "다시 섞기", null);
             reshuffleBtn.Click += (s, e) =>
             {
                 ResetAndShuffleLots();
@@ -645,7 +651,8 @@ namespace StrikeRoulette
             };
             footer.Children.Add(_copyFeedbackText);
 
-            Button copyBtn = _host.MakeStyledButton("📋 제비뽑기 결과 복사", "#334155", "#34D399", 13, 38);
+            Button copyBtn = _host.MakeStyledButton("", "#232325", "#EDEDED", 15, 44);
+            UiKit.SetContent(copyBtn, "copy", "결과 복사", null);
             copyBtn.Click += (s, e) => CopyLotsResultToClipboard();
             footer.Children.Add(copyBtn);
             SetRow(footer, 2);
@@ -670,8 +677,8 @@ namespace StrikeRoulette
             for (int i = 0; i < _modeButtons.Count; i++)
             {
                 bool active = (i == _lotMode);
-                _modeButtons[i].Background = MainWindow.BrushFromHex(active ? activeColors[i] : "#0F172A");
-                _modeButtons[i].Foreground = MainWindow.BrushFromHex(active ? "#FFFFFF" : "#94A3B8");
+                _modeButtons[i].Background = MainWindow.BrushFromHex(active ? "#232325" : "#111112");
+                _modeButtons[i].Foreground = MainWindow.BrushFromHex(active ? "#EDEDED" : "#A1A1A6");
             }
 
             // Total count stepper is shown in Mode 0 (당첨·꽝) & Mode 1 (순서 뽑기), hidden in Mode 2 (자유 편집)
@@ -690,10 +697,10 @@ namespace StrikeRoulette
             _orderConfigPanel.Visibility = (_lotMode == 1) ? Visibility.Visible : Visibility.Collapsed;
             _customConfigPanel.Visibility = (_lotMode == 2) ? Visibility.Visible : Visibility.Collapsed;
 
-            _orderNumFmtBtn.Background = MainWindow.BrushFromHex(!_orderUseRankSuffix ? "#2563EB" : "#1E293B");
-            _orderNumFmtBtn.Foreground = MainWindow.BrushFromHex(!_orderUseRankSuffix ? "#FFFFFF" : "#CBD5E1");
-            _orderRankFmtBtn.Background = MainWindow.BrushFromHex(_orderUseRankSuffix ? "#2563EB" : "#1E293B");
-            _orderRankFmtBtn.Foreground = MainWindow.BrushFromHex(_orderUseRankSuffix ? "#FFFFFF" : "#CBD5E1");
+            _orderNumFmtBtn.Background = MainWindow.BrushFromHex(!_orderUseRankSuffix ? "#232325" : "#111112");
+            _orderNumFmtBtn.Foreground = MainWindow.BrushFromHex(!_orderUseRankSuffix ? "#EDEDED" : "#A1A1A6");
+            _orderRankFmtBtn.Background = MainWindow.BrushFromHex(_orderUseRankSuffix ? "#232325" : "#111112");
+            _orderRankFmtBtn.Foreground = MainWindow.BrushFromHex(_orderUseRankSuffix ? "#EDEDED" : "#A1A1A6");
 
             string unit = _orderUseRankSuffix ? "등" : "번";
             _orderPreviewDescText.Text = string.Format(
@@ -968,7 +975,7 @@ namespace StrikeRoulette
             {
                 _remainingSpecialBadge.Visibility = Visibility.Visible;
                 string unit = _orderUseRankSuffix ? "등" : "번";
-                _remainingSpecialText.Text = string.Format("🔢 순서 뽑기 (1{0}~{1}{0})", unit, _tickets.Count);
+                _remainingSpecialText.Text = string.Format("순서 뽑기 1{0}~{1}{0}", unit, _tickets.Count);
                 _remainingSpecialBadge.Background = MainWindow.BrushFromHex("#1E3A8A");
                 _remainingSpecialText.Foreground = MainWindow.BrushFromHex("#93C5FD");
             }
@@ -982,9 +989,8 @@ namespace StrikeRoulette
 
             if (remTotal == 0)
             {
-                _boardStatusText.Text = "모든 제비가 공개되었습니다! [다시 섞기] 또는 Space로 새 판을 시작하세요.";
-                _drawOneBtn.Content = "🔄 새로 섞어서 다시 시작 (Space)";
-                _drawOneBtn.Background = MainWindow.BrushFromHex("#059669");
+                _boardStatusText.Text = "모든 제비를 공개했습니다 — 다시 섞기 또는 Space로 새 판을 시작하세요.";
+                UiKit.SetContent(_drawOneBtn, "rotate", "새로 섞어 다시 시작", "Space");
             }
             else
             {
@@ -992,8 +998,7 @@ namespace StrikeRoulette
                     ? string.Format(" · 다음 차례: [{0}]", _drawerNames[_pickedSequence])
                     : "";
                 _boardStatusText.Text = string.Format("남은 제비: {0} / {1}개{2}", remTotal, _tickets.Count, nextWho);
-                _drawOneBtn.Content = "👆 랜덤 1개 뽑기 (Space)";
-                _drawOneBtn.Background = MainWindow.BrushFromHex("#D97706");
+                UiKit.SetContent(_drawOneBtn, "ticket", "랜덤 1개 뽑기", "Space");
             }
         }
 
@@ -1026,10 +1031,10 @@ namespace StrikeRoulette
 
                 if (!item.IsRevealed)
                 {
-                    card.Background = MainWindow.BrushFromHex("#1E293B");
-                    card.BorderBrush = MainWindow.BrushFromHex("#475569");
-                    card.MouseEnter += (s, e) => card.BorderBrush = MainWindow.BrushFromHex("#FBBF24");
-                    card.MouseLeave += (s, e) => card.BorderBrush = MainWindow.BrushFromHex("#475569");
+                    card.Background = MainWindow.BrushFromHex("#232325");
+                    card.BorderBrush = MainWindow.BrushFromHex("#3A3A3E");
+                    card.MouseEnter += (s, e) => card.BorderBrush = MainWindow.BrushFromHex("#4F5FE6");
+                    card.MouseLeave += (s, e) => card.BorderBrush = MainWindow.BrushFromHex("#3A3A3E");
                     card.MouseLeftButtonDown += (s, e) =>
                     {
                         _host.FocusMainWindowForShortcuts();
@@ -1047,14 +1052,9 @@ namespace StrikeRoulette
                     SetRow(numTxt, 0);
                     cg.Children.Add(numTxt);
 
-                    TextBlock iconTxt = new TextBlock
-                    {
-                        Text = "🎫",
-                        FontSize = (_tickets.Count > 20) ? 20 : 26,
-                        Foreground = MainWindow.BrushFromHex("#38BDF8"),
-                        HorizontalAlignment = HorizontalAlignment.Center,
-                        VerticalAlignment = VerticalAlignment.Center
-                    };
+                    FrameworkElement iconTxt = UiKit.Icon("ticket", (_tickets.Count > 20) ? 20 : 24);
+                    iconTxt.HorizontalAlignment = HorizontalAlignment.Center;
+                    TextElement.SetForeground(iconTxt, MainWindow.BrushFromHex("#85858B"));
                     SetRow(iconTxt, 1);
                     cg.Children.Add(iconTxt);
 
@@ -1062,7 +1062,7 @@ namespace StrikeRoulette
                     {
                         Text = "클릭해 뽑기",
                         FontSize = 10.5,
-                        Foreground = MainWindow.BrushFromHex("#FBBF24"),
+                        Foreground = MainWindow.BrushFromHex("#85858B"),
                         HorizontalAlignment = HorizontalAlignment.Center
                     };
                     SetRow(hintTxt, 2);
@@ -1149,7 +1149,7 @@ namespace StrikeRoulette
             {
                 _logStack.Children.Add(new TextBlock
                 {
-                    Text = "아직 뽑은 제비가 없습니다.\n가운데 카드를 클릭하거나 Space를 눌러 뽑아보세요!",
+                    Text = "아직 뽑은 제비가 없습니다.\n가운데 카드를 클릭하거나 Space를 눌러 뽑아 보세요.",
                     FontSize = 12,
                     Foreground = MainWindow.BrushFromHex("#64748B"),
                     TextAlignment = TextAlignment.Center,
@@ -1243,7 +1243,7 @@ namespace StrikeRoulette
             try
             {
                 Clipboard.SetText(sb.ToString().TrimEnd());
-                _copyFeedbackText.Text = "✔ 클립보드에 복사되었습니다!";
+                _copyFeedbackText.Text = "클립보드에 복사했습니다";
             }
             catch { }
             _host.FocusMainWindowForShortcuts();

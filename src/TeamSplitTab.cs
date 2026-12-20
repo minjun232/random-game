@@ -4,6 +4,7 @@ using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
@@ -133,7 +134,7 @@ namespace StrikeRoulette
             Border teamBox = new Border
             {
                 Background = MainWindow.BrushFromHex("#0F172A"),
-                BorderBrush = MainWindow.BrushFromHex("#7C3AED"),
+                BorderBrush = new SolidColorBrush(Color.FromArgb(20, 237, 237, 237)),
                 BorderThickness = new Thickness(1.4),
                 CornerRadius = new CornerRadius(10),
                 Padding = new Thickness(11, 9, 11, 9),
@@ -144,7 +145,7 @@ namespace StrikeRoulette
             DockPanel topRow = new DockPanel { Margin = new Thickness(0, 0, 0, 7) };
             StackPanel stepper = new StackPanel { Orientation = Orientation.Horizontal };
 
-            Button minusBtn = _host.MakeSmallButton("−", "#334155", "#FFFFFF");
+            Button minusBtn = _host.MakeSmallButton("−", "#232325", "#EDEDED");
             minusBtn.Width = 32;
             minusBtn.Height = 29;
             minusBtn.Click += (s, e) => SetTeamCount(_teamCount - 1);
@@ -160,7 +161,7 @@ namespace StrikeRoulette
                 VerticalAlignment = VerticalAlignment.Center
             };
 
-            Button plusBtn = _host.MakeSmallButton("+", "#7C3AED", "#FFFFFF");
+            Button plusBtn = _host.MakeSmallButton("+", "#232325", "#EDEDED");
             plusBtn.Width = 32;
             plusBtn.Height = 29;
             plusBtn.Click += (s, e) => SetTeamCount(_teamCount + 1);
@@ -187,7 +188,7 @@ namespace StrikeRoulette
             for (int t = 2; t <= 6; t++)
             {
                 int capturedT = t;
-                Button qb = _host.MakeSmallButton(string.Format("{0}팀", t), "#1E293B", "#CBD5E1");
+                Button qb = _host.MakeSmallButton(string.Format("{0}팀", t), "#111112", "#A1A1A6");
                 qb.Margin = new Thickness(t == 2 ? 0 : 2, 0, t == 6 ? 0 : 2, 0);
                 qb.Click += (s, e) => SetTeamCount(capturedT);
                 _quickTeamBtns.Add(qb);
@@ -210,7 +211,7 @@ namespace StrikeRoulette
             // 2. Leader option checkbox
             _leaderCheck = new CheckBox
             {
-                Content = "👑 각 팀에서 팀장(대표) 1명 자동 뽑기",
+                Content = "각 팀에서 팀장(대표) 1명 자동 뽑기",
                 IsChecked = _pickLeader,
                 Foreground = MainWindow.BrushFromHex("#E2E8F0"),
                 FontSize = 12,
@@ -233,7 +234,7 @@ namespace StrikeRoulette
                 Margin = new Thickness(0, 0, 0, 9)
             };
             DockPanel tierDock = new DockPanel();
-            _tierToggleBtn = _host.MakeSmallButton("OFF", "#334155", "#94A3B8");
+            _tierToggleBtn = _host.MakeSmallButton("OFF", "#232325", "#EDEDED");
             _tierToggleBtn.Height = 24;
             _tierToggleBtn.MinWidth = 76;
             _tierToggleBtn.Padding = new Thickness(10, 0, 10, 0);
@@ -243,7 +244,7 @@ namespace StrikeRoulette
 
             _tierModeLabel = new TextBlock
             {
-                Text = "⚖️ 등급(티어) 균등 분배",
+                Text = "등급(티어) 균등 분배",
                 FontSize = 12.5,
                 FontWeight = FontWeights.SemiBold,
                 Foreground = MainWindow.BrushFromHex("#CBD5E1"),
@@ -258,18 +259,18 @@ namespace StrikeRoulette
             DockPanel memHdr = new DockPanel { Margin = new Thickness(0, 0, 0, 7) };
             StackPanel memTools = new StackPanel { Orientation = Orientation.Horizontal };
 
-            Button bulkBtn = _host.MakeSmallButton("일괄 입력", "#334155", "#E2E8F0");
+            Button bulkBtn = _host.MakeSmallButton("일괄 입력", "#232325", "#EDEDED");
             bulkBtn.Margin = new Thickness(0, 0, 4, 0);
             bulkBtn.Click += (s, e) => OpenBulkMembersDialog();
             memTools.Children.Add(bulkBtn);
 
-            Button autoNumBtn = _host.MakeSmallButton("번호 생성", "#334155", "#93C5FD");
+            Button autoNumBtn = _host.MakeSmallButton("번호 생성", "#232325", "#EDEDED");
             autoNumBtn.Margin = new Thickness(0, 0, 4, 0);
             autoNumBtn.ToolTip = "이름 입력 없이 인원 수만큼 '1번 ~ N번'으로 빠르게 채웁니다";
             autoNumBtn.Click += (s, e) => PromptFillNumberedMembers();
             memTools.Children.Add(autoNumBtn);
 
-            Button clearBtn = _host.MakeSmallButton("비우기", "#334155", "#FCA5A5");
+            Button clearBtn = _host.MakeSmallButton("비우기", "#232325", "#A1A1A6");
             clearBtn.Click += (s, e) =>
             {
                 _members.Clear();
@@ -308,7 +309,7 @@ namespace StrikeRoulette
                 Text = "0명",
                 FontSize = 11,
                 FontWeight = FontWeights.Bold,
-                Foreground = MainWindow.BrushFromHex("#38BDF8")
+                Foreground = MainWindow.BrushFromHex("#85858B")
             };
             cntPill.Child = _memberCountBadgeText;
             titleLeft.Children.Add(cntPill);
@@ -363,7 +364,8 @@ namespace StrikeRoulette
             SetColumn(inputWrap, 0);
             addRow.Children.Add(inputWrap);
 
-            Button addBtn = _host.MakeStyledButton("추가", "#2563EB", "#FFFFFF", 12.5, 33);
+            Button addBtn = _host.MakeStyledButton("", "#232325", "#EDEDED", 13, 36);
+            UiKit.SetContent(addBtn, "plus", "추가", null);
             addBtn.Padding = new Thickness(13, 0, 13, 0);
             addBtn.Click += (s, e) => AddMembersFromInputBox();
             SetColumn(addBtn, 1);
@@ -378,7 +380,7 @@ namespace StrikeRoulette
             Grid modeSubBar = new Grid { Margin = new Thickness(2, 0, 0, 5) };
 
             _seedStatusRow = new DockPanel { Visibility = Visibility.Visible };
-            _resetSeedsBtn = _host.MakeSmallButton("시드 초기화", "#1E293B", "#FDE68A");
+            _resetSeedsBtn = _host.MakeSmallButton("시드 초기화", "#232325", "#EDEDED");
             _resetSeedsBtn.Height = 20;
             _resetSeedsBtn.FontSize = 10.5;
             _resetSeedsBtn.Padding = new Thickness(6, 0, 6, 0);
@@ -404,7 +406,7 @@ namespace StrikeRoulette
             modeSubBar.Children.Add(_seedStatusRow);
 
             _tierHintRow = new DockPanel { Visibility = Visibility.Collapsed };
-            Button resetTiersBtn = _host.MakeSmallButton("전원 3티어", "#1E293B", "#93C5FD");
+            Button resetTiersBtn = _host.MakeSmallButton("전원 3티어", "#232325", "#EDEDED");
             resetTiersBtn.Height = 20;
             resetTiersBtn.FontSize = 10.5;
             resetTiersBtn.Padding = new Thickness(6, 0, 6, 0);
@@ -470,7 +472,7 @@ namespace StrikeRoulette
 
             hdr.Children.Add(new TextBlock
             {
-                Text = "👥 팀 배정 결과 보드",
+                Text = "팀 배정 결과 보드",
                 FontSize = 16,
                 FontWeight = FontWeights.Bold,
                 Foreground = Brushes.White,
@@ -491,7 +493,7 @@ namespace StrikeRoulette
 
             _emptyBoardHintText = new TextBlock
             {
-                Text = "왼쪽에서 팀 개수를 고르고 참가자를 추가한 뒤\n아래 [🎲 랜덤 팀 나누기! (Space)] 버튼을 눌러주세요.",
+                Text = "왼쪽에서 팀 개수를 고르고 참가자를 추가한 뒤\n아래 [랜덤 팀 나누기] 버튼이나 Space를 눌러 주세요.",
                 FontSize = 13.5,
                 Foreground = MainWindow.BrushFromHex("#64748B"),
                 TextAlignment = TextAlignment.Center,
@@ -509,7 +511,8 @@ namespace StrikeRoulette
             SetRow(boardBg, 1);
             g.Children.Add(boardBg);
 
-            _splitActionBtn = _host.MakeStyledButton("🎲 랜덤 팀 나누기! (Space)", "#7C3AED", "#FFFFFF", 15, 46);
+            _splitActionBtn = _host.MakeStyledButton("", "#2563EB", "#FFFFFF", 15, 44);
+            UiKit.SetContent(_splitActionBtn, "shuffle", "랜덤 팀 나누기", "Space");
             _splitActionBtn.Margin = new Thickness(0, 10, 0, 0);
             ToolTipService.SetShowOnDisabled(_splitActionBtn, true);
             ToolTipService.SetInitialShowDelay(_splitActionBtn, 120);
@@ -572,13 +575,14 @@ namespace StrikeRoulette
             };
             copyRow.Children.Add(_copyFeedbackText);
 
-            Button copyBtn = _host.MakeStyledButton("📋 카톡 / 디스코드용 복사", "#334155", "#34D399", 13, 36);
+            Button copyBtn = _host.MakeStyledButton("", "#232325", "#EDEDED", 15, 44);
+            UiKit.SetContent(copyBtn, "copy", "카톡·디스코드용 복사", null);
             copyBtn.Click += (s, e) =>
             {
                 try
                 {
                     Clipboard.SetText(_resultPreviewBox.Text ?? "");
-                    _copyFeedbackText.Text = "✔ 클립보드에 복사되었습니다!";
+                    _copyFeedbackText.Text = "클립보드에 복사했습니다";
                 }
                 catch { }
                 _host.FocusMainWindowForShortcuts();
@@ -633,8 +637,8 @@ namespace StrikeRoulette
             {
                 int t = i + 2;
                 bool active = (t == _teamCount);
-                _quickTeamBtns[i].Background = MainWindow.BrushFromHex(active ? "#7C3AED" : "#1E293B");
-                _quickTeamBtns[i].Foreground = MainWindow.BrushFromHex(active ? "#FFFFFF" : "#CBD5E1");
+                _quickTeamBtns[i].Background = MainWindow.BrushFromHex(active ? "#232325" : "#111112");
+                _quickTeamBtns[i].Foreground = MainWindow.BrushFromHex(active ? "#EDEDED" : "#A1A1A6");
             }
 
             int n = _members.Count;
@@ -712,7 +716,7 @@ namespace StrikeRoulette
             {
                 if (seedCnt > _teamCount)
                 {
-                    _seedStatusText.Text = string.Format("⚠️ 시드 초과: {0} / {1}명 (시드 해제 필요)", seedCnt, _teamCount);
+                    _seedStatusText.Text = string.Format("시드 초과: {0} / {1}명 (시드 해제 필요)", seedCnt, _teamCount);
                     _seedStatusText.Foreground = MainWindow.BrushFromHex("#F87171");
                     _seedStatusText.FontWeight = FontWeights.Bold;
                 }
@@ -738,12 +742,10 @@ namespace StrikeRoulette
                         _shuffleTimer.Stop();
                     }
                     _splitActionBtn.IsEnabled = false;
-                    _splitActionBtn.Background = MainWindow.BrushFromHex("#334155");
-                    _splitActionBtn.Foreground = MainWindow.BrushFromHex("#64748B");
+                    _splitActionBtn.Background = MainWindow.BrushFromHex("#19191B");
+                    _splitActionBtn.Foreground = MainWindow.BrushFromHex("#85858B");
                     _splitActionBtn.Cursor = Cursors.Arrow;
-                    _splitActionBtn.Content = (_splitRoundCount > 0)
-                        ? "🎲 다시 랜덤 팀 나누기! (Space)"
-                        : "🎲 랜덤 팀 나누기! (Space)";
+                    UiKit.SetContent(_splitActionBtn, "shuffle", (_splitRoundCount > 0) ? "다시 팀 나누기" : "랜덤 팀 나누기", "Space");
                     _splitActionBtn.ToolTip = string.Format(
                         "시드가 초과하였습니다. (현재 시드 {0}명 / 최대 {1}명)\n시드를 해제하거나 팀 개수를 늘려주세요.",
                         seedCnt, _teamCount);
@@ -751,15 +753,13 @@ namespace StrikeRoulette
                 else
                 {
                     _splitActionBtn.IsEnabled = true;
-                    _splitActionBtn.Background = MainWindow.BrushFromHex("#7C3AED");
+                    _splitActionBtn.Background = MainWindow.BrushFromHex("#2563EB");
                     _splitActionBtn.Foreground = Brushes.White;
                     _splitActionBtn.Cursor = Cursors.Hand;
                     _splitActionBtn.ToolTip = null;
                     if (_shuffleTimer == null || !_shuffleTimer.IsEnabled)
                     {
-                        _splitActionBtn.Content = (_splitRoundCount > 0)
-                            ? "🎲 다시 랜덤 팀 나누기! (Space)"
-                            : "🎲 랜덤 팀 나누기! (Space)";
+                        UiKit.SetContent(_splitActionBtn, "shuffle", (_splitRoundCount > 0) ? "다시 팀 나누기" : "랜덤 팀 나누기", "Space");
                     }
                 }
             }
@@ -771,17 +771,19 @@ namespace StrikeRoulette
 
             if (_useTierBalance)
             {
-                _tierModeBox.BorderBrush = MainWindow.BrushFromHex("#0EA5E9");
-                _tierModeLabel.Foreground = MainWindow.BrushFromHex("#38BDF8");
+                // 웹: 켜짐 = 인디고 테두리 + 강조 글자
+                _tierModeBox.BorderBrush = new SolidColorBrush(Color.FromArgb(20, 237, 237, 237));
+                _tierModeLabel.Foreground = MainWindow.BrushFromHex("#EDEDED");
                 _tierToggleBtn.Content = "ON (1~5티어)";
-                _tierToggleBtn.Background = MainWindow.BrushFromHex("#0284C7");
-                _tierToggleBtn.Foreground = Brushes.White;
+                _tierToggleBtn.Background = MainWindow.BrushFromHex("#232325");
+                _tierToggleBtn.BorderBrush = MainWindow.BrushFromHex("#4F5FE6");
+                _tierToggleBtn.Foreground = MainWindow.BrushFromHex("#A9B3FA");
                 if (_tierHintRow != null) _tierHintRow.Visibility = Visibility.Visible;
                 if (_seedStatusRow != null) _seedStatusRow.Visibility = Visibility.Collapsed;
                 if (_boardSubtitleText != null)
                 {
-                    _boardSubtitleText.Text = "⚖️ 등급 밸런스 ON — 1~5티어 실력이 각 팀에 균등 분배됩니다";
-                    _boardSubtitleText.Foreground = MainWindow.BrushFromHex("#38BDF8");
+                    _boardSubtitleText.Text = "등급 밸런스 ON — 1~5티어 실력이 각 팀에 균등 분배됩니다";
+                    _boardSubtitleText.Foreground = MainWindow.BrushFromHex("#A1A1A6");
                 }
             }
             else
@@ -801,6 +803,15 @@ namespace StrikeRoulette
             }
 
             UpdateSeedAndSplitStateUI();
+        }
+
+        // 팀장 표시: 이모지 대신 14px 왕관 선 아이콘 (웹 .member-chip .icon과 같은 색)
+        private static FrameworkElement MakeLeaderCrown()
+        {
+            FrameworkElement cr = UiKit.Icon("crown", 14);
+            cr.Margin = new Thickness(0, 0, 4, 0);
+            TextElement.SetForeground(cr, MainWindow.BrushFromHex("#E9C46A"));
+            return cr;
         }
 
         private static string GetTierBgHex(int tier)
@@ -946,8 +957,8 @@ namespace StrikeRoulette
                         bool isCur = (m.Tier == tierVal);
                         Button tBtn = _host.MakeSmallButton(
                             isCur ? string.Format("{0}티어", tierVal) : tierVal.ToString(),
-                            isCur ? GetTierBgHex(tierVal) : "#1E293B",
-                            isCur ? GetTierFgHex(tierVal) : "#94A3B8");
+                            isCur ? GetTierBgHex(tierVal) : "#00000000",
+                            isCur ? GetTierFgHex(tierVal) : "#85858B");
                         tBtn.Height = 22;
                         tBtn.Width = isCur ? 38 : 19;
                         tBtn.FontSize = 10.5;
@@ -1000,7 +1011,11 @@ namespace StrikeRoulette
                     rightBtns.Children.Add(seedBtn);
                 }
 
-                Button delBtn = _host.MakeSmallButton("✕", "#1E293B", "#FCA5A5");
+                Button delBtn = _host.MakeSmallButton("", "#00000000", "#85858B");
+                delBtn.BorderThickness = new Thickness(0);
+                delBtn.HorizontalContentAlignment = HorizontalAlignment.Center;
+                delBtn.Content = UiKit.Icon("x", 14);
+                delBtn.ToolTip = "삭제";
                 delBtn.Height = _useTierBalance ? 22 : 23;
                 delBtn.Width = _useTierBalance ? 22 : 24;
                 delBtn.Padding = new Thickness(0);
@@ -1053,7 +1068,7 @@ namespace StrikeRoulette
             }
 
             _shuffleTicksLeft = 6;
-            _splitActionBtn.Content = "🎲 팀 섞는 중...";
+            UiKit.SetContent(_splitActionBtn, "shuffle", "팀 섞는 중", null);
             _shuffleTimer.Start();
             PerformRandomAssignmentInternal();
             RenderTeamsBoardUI(true);
@@ -1081,7 +1096,7 @@ namespace StrikeRoulette
             _splitRoundCount++;
 
             SoundEffects.PlayWin(_host.IsSoundEnabled);
-            _splitActionBtn.Content = "🎲 다시 랜덤 팀 나누기! (Space)";
+            UiKit.SetContent(_splitActionBtn, "shuffle", "다시 팀 나누기", "Space");
             RenderTeamsBoardUI(false);
 
             string summary = BuildFormattedSummaryText();
@@ -1330,12 +1345,13 @@ namespace StrikeRoulette
 
                 Border tCard = new Border
                 {
-                    Background = MainWindow.BrushFromHex("#151F32"),
-                    BorderBrush = new SolidColorBrush(isShufflingPreview ? Color.FromRgb(100, 116, 139) : tCol),
-                    BorderThickness = new Thickness(1.6),
-                    CornerRadius = new CornerRadius(10),
-                    Margin = new Thickness(5),
-                    Padding = new Thickness(11, 9, 11, 10)
+                    // 웹 .team-card: 카드 표면 + 위쪽 3px 팀 색 띠
+                    Background = MainWindow.BrushFromHex("#19191B"),
+                    BorderBrush = new SolidColorBrush(isShufflingPreview ? Color.FromRgb(75, 80, 96) : tCol),
+                    BorderThickness = new Thickness(0, 3, 0, 0),
+                    CornerRadius = new CornerRadius(8),
+                    Margin = new Thickness(6),
+                    Padding = new Thickness(12)
                 };
 
                 StackPanel sp = new StackPanel();
@@ -1403,7 +1419,8 @@ namespace StrikeRoulette
                         if (_useTierBalance)
                         {
                             StackPanel chipRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-                            string nameLabel = info.IsLeader ? ("👑 " + info.Name) : info.Name;
+                            if (info.IsLeader) chipRow.Children.Add(MakeLeaderCrown());
+                            string nameLabel = info.Name;
                             chipRow.Children.Add(new TextBlock
                             {
                                 Text = nameLabel,
@@ -1432,26 +1449,29 @@ namespace StrikeRoulette
                         else
                         {
                             string label = info.Name;
-                            if (info.IsLeader) label = "👑 " + label;
-                            else if (info.IsSeed) label = "★ " + label;
+                            if (!info.IsLeader && info.IsSeed) label = "★ " + label;
 
-                            chipContent = new TextBlock
+                            StackPanel chipNameRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+                            if (info.IsLeader) chipNameRow.Children.Add(MakeLeaderCrown());
+                            chipNameRow.Children.Add(new TextBlock
                             {
                                 Text = label,
                                 FontSize = 13,
-                                FontWeight = info.IsLeader ? FontWeights.Bold : FontWeights.SemiBold,
-                                Foreground = info.IsLeader ? MainWindow.BrushFromHex("#FEF08A") : Brushes.White
-                            };
+                                FontWeight = info.IsLeader ? FontWeights.SemiBold : FontWeights.Medium,
+                                Foreground = info.IsLeader ? MainWindow.BrushFromHex("#F4E6B8") : MainWindow.BrushFromHex("#EDEDED"),
+                                VerticalAlignment = VerticalAlignment.Center
+                            });
+                            chipContent = chipNameRow;
                         }
 
                         Border chip = new Border
                         {
-                            Background = MainWindow.BrushFromHex(info.IsLeader ? "#3B2F0B" : "#0F172A"),
-                            BorderBrush = MainWindow.BrushFromHex(info.IsLeader ? "#FBBF24" : "#334155"),
-                            BorderThickness = new Thickness(1),
+                            Background = MainWindow.BrushFromHex(info.IsLeader ? "#2E2A1E" : "#232325"),
+                            BorderThickness = new Thickness(0),
                             CornerRadius = new CornerRadius(6),
-                            Padding = new Thickness(9, 4, 9, 4),
-                            Margin = new Thickness(0, 0, 5, 5),
+                            Padding = new Thickness(8, 0, 8, 0),
+                            Height = 28,
+                            Margin = new Thickness(0, 0, 4, 4),
                             Child = chipContent
                         };
                         wp.Children.Add(chip);

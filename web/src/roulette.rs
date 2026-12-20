@@ -138,9 +138,9 @@ impl RState {
 
     fn auto_idle_label(&self) -> String {
         if self.mode == MODE_BEST_OF {
-            format!("⚡ {}선승까지 자동", self.best_of_wins)
+            format!("{}선승까지 자동", self.best_of_wins)
         } else {
-            format!("⚡ {}연속까지 자동", self.target_streak)
+            format!("{}연속까지 자동", self.target_streak)
         }
     }
 }
@@ -822,7 +822,7 @@ fn board_for(s: &RState) -> Board {
 
     if s.mode == MODE_SINGLE {
         if s.cand.is_none() || s.streak == 0 {
-            return waiting("이번 단판 당첨 결과", "단판 모드 — 1번 돌린 결과가 바로 당첨됩니다!".into());
+            return waiting("이번 단판 당첨 결과", "단판 모드 — 한 번 돌린 결과가 바로 당첨됩니다.".into());
         }
         return Board {
             tone: "win",
@@ -830,9 +830,9 @@ fn board_for(s: &RState) -> Board {
             dot: s.cand_color,
             name: cand.clone(),
             name_tone: "win",
-            tag: Some(("🎯 단판 당첨!".into(), "win")),
+            tag: Some(("당첨".into(), "win")),
             lamps: vec![Lamp::Win],
-            status: format!("🎯 단판 결과 확정: [{}] 당첨!", cand),
+            status: format!("단판 결과 — [{}] 당첨", cand),
             status_tone: "win",
         };
     }
@@ -871,13 +871,13 @@ fn board_for(s: &RState) -> Board {
             name: cand.clone(),
             name_tone: if won { "win" } else { "" },
             tag: Some(if won {
-                (format!("🏆 {}선승!", need), "win")
+                (format!("{}선승 달성", need), "win")
             } else {
                 (format!("{}승 / {}승", lead, need), if hot { "hot" } else { "info" })
             }),
             lamps,
             status: if won {
-                format!("🎉 [{}] {}선승 달성! ({}판 만에 결정)", cand, need, s.game_no)
+                format!("[{}] {}선승 달성 · {}판 만에 결정", cand, need, s.game_no)
             } else {
                 format!("{}판 진행 · {}", s.game_no, tally_txt)
             },
@@ -903,16 +903,16 @@ fn board_for(s: &RState) -> Board {
     if streak == 0 || s.cand.is_none() {
         let mut b = waiting(
             "현재 연속 후보",
-            format!("목표 [{}연속] 대기 중 — 스페이스바나 돌리기 버튼을 눌러주세요", target),
+            format!("목표 {}연속 — Space 또는 돌리기 버튼을 눌러 시작하세요.", target),
         );
         b.lamps = lamps;
         return b;
     }
 
     let tag = if is_win {
-        (format!("🏆 {}연속 달성!", streak), "win")
+        (format!("{}연속 달성", streak), "win")
     } else if streak >= 2 {
-        (format!("🔥 {}연속 적중!", streak), "hot")
+        (format!("{}연속 적중", streak), "hot")
     } else if s.last_switch {
         ("후보 교체 · 1S".to_string(), "")
     } else {
@@ -920,12 +920,12 @@ fn board_for(s: &RState) -> Board {
     };
     let prefix = if s.last_switch { "후보 교체 → " } else { "" };
     let (status, tone) = if is_win {
-        (format!("🎉 삼진/당첨 확정!! [{}] 항목이 {}연속으로 뽑혔습니다!", cand, streak), "win")
+        (format!("당첨 확정 — [{}] 항목이 {}연속으로 뽑혔습니다.", cand, streak), "win")
     } else if streak + 1 == target {
         if streak == 1 && target == 2 {
-            (format!("{}[{}] 1스트라이크! 다음 번에도 같으면 2연속 당첨 확정!", prefix, cand), "warn")
+            (format!("{}[{}] 1스트라이크 — 다음에도 나오면 2연속 당첨 확정", prefix, cand), "warn")
         } else {
-            (format!("🔥 리치!! [{}] {}연속 적중! 마지막 1번만 더 나오면 확정!", cand, streak), "hot")
+            (format!("리치 — [{}] {}연속 적중, 한 번 더 나오면 확정", cand, streak), "hot")
         }
     } else {
         (format!("{}[{}] {}스트라이크 ({} / {})", prefix, cand, streak, streak, target), "")
@@ -967,17 +967,17 @@ fn feed_row_view(r: R, rec: Rec) -> impl IntoView {
             .collect()
     };
     let badge = if rec.single {
-        "🎯 당첨!".to_string()
+        "당첨".to_string()
     } else if rec.best_of {
         if is_win {
-            format!("🏆 {}선승!", rec.target)
+            format!("{}선승 달성", rec.target)
         } else {
             format!("{}판 · {}승", rec.game_no, rec.count)
         }
     } else if is_win {
-        format!("🏆 {}연속!", rec.count)
+        format!("{}연속 달성", rec.count)
     } else if is_multi {
-        format!("🔥 {}연속", rec.count)
+        format!("{}연속", rec.count)
     } else if rec.changed {
         "1S·교체".into()
     } else {
@@ -995,7 +995,7 @@ fn feed_row_view(r: R, rec: Rec) -> impl IntoView {
             </span>
             <span class=format!("pill {}", badge_tone)>{badge}</span>
             <button class="btn xs ghost" title="이 결과를 메모장에 추가합니다"
-                on:click=move |_| { r.append_memo(&line); util::blur_active(); }>"+메모"</button>
+                on:click=move |_| { r.append_memo(&line); util::blur_active(); }>{util::icon("plus")}"메모"</button>
         </div>
     }
 }
@@ -1193,12 +1193,12 @@ pub fn RouletteTab() -> impl IntoView {
                                     }
                                 }
                             }>{name}</span>
-                            {(hits > 0).then(|| view! { <span class="pill">{format!("{}회", hits)}</span> })}
-                            <button class="icon-btn" title="삭제" on:click=move |_| {
+                            {(hits > 0).then(|| view! { <span class="count">{format!("{}회", hits)}</span> })}
+                            <button class="icon-btn" title="삭제" aria-label="삭제" on:click=move |_| {
                                 st.update(|s| { if i < s.items().len() { s.items_mut().remove(i); } });
                                 r.items_changed();
                                 util::blur_active();
-                            }>"✕"</button>
+                            }>{util::icon("x")}</button>
                         </div>
                     }
                     .into_view()
@@ -1320,7 +1320,7 @@ pub fn RouletteTab() -> impl IntoView {
                         prop:value=new_item_text
                         on:input=move |e| new_item_text.set(event_target_value(&e))
                         on:keydown=move |e| { if e.key() == "Enter" && !e.is_composing() { e.prevent_default(); add_item(false); } }/>
-                    <button class="btn primary" on:click=move |_| add_item(true)>"+ 추가"</button>
+                    <button class="btn" on:click=move |_| add_item(true)>{util::icon("plus")}"추가"</button>
                 </div>
                 <div class="list grow mt10">{item_list}</div>
                 <div class="muted small mt8">{item_summary}</div>
@@ -1349,7 +1349,7 @@ pub fn RouletteTab() -> impl IntoView {
                             </div>
                             <Show when=move || mode() != MODE_SINGLE>
                                 <button class="btn sm" title=move || if mode() == MODE_BEST_OF { "현재 경기의 승수를 0으로 초기화합니다 (단축키: R)" } else { "현재 연속 카운트만 0으로 초기화합니다 (단축키: R)" }
-                                    on:click=move |_| { r.reset_streak_only(); util::blur_active(); }>"카운트 리셋 (R)"</button>
+                                    on:click=move |_| { r.reset_streak_only(); util::blur_active(); }>"카운트 리셋"{util::kbd("R")}</button>
                             </Show>
                         </div>
                     </div>
@@ -1374,7 +1374,7 @@ pub fn RouletteTab() -> impl IntoView {
                                     }).collect_view()}
                                 </Show>
                             </div>
-                            <span class="pill info">{move || format!("라운드 {}", st.with(|s| s.round))}</span>
+                            <span class="count">{move || format!("라운드 {}", st.with(|s| s.round))}</span>
                         </div>
                     </Show>
                     {scoreboard}
@@ -1403,17 +1403,20 @@ pub fn RouletteTab() -> impl IntoView {
                     <div class="action-grid">
                         <button class="btn primary lg" class:alt=move || st.with(|s| s.spinning)
                             on:click=move |_| r.on_spin_click()>
-                            {move || if st.with(|s| s.spinning) { "⏩ 즉시 멈추기 (Space)" } else { "▶ 돌리기 (Space)" }}
+                            {move || if st.with(|s| s.spinning) { util::icon("forward").into_view() } else { util::icon("play").into_view() }}
+                            {move || if st.with(|s| s.spinning) { "즉시 멈추기" } else { "돌리기" }}
+                            {util::kbd("Space")}
                         </button>
-                        <button class="btn lg" class:success=move || mode() != MODE_SINGLE && !st.with(|s| s.auto)
+                        <button class="btn lg"
                             class:danger=move || st.with(|s| s.auto)
                             disabled=move || mode() == MODE_SINGLE
                             title=move || if mode() == MODE_SINGLE { "단판 모드에서는 자동 돌리기를 쓸 수 없습니다" } else { "" }
                             on:click=move |_| r.toggle_auto()>
-                            {move || st.with(|s| if s.mode == MODE_SINGLE { "연속·선승제 전용".to_string() } else if s.auto { "⏹ 자동 중지 (Esc)".to_string() } else { s.auto_idle_label() })}
+                            {move || if st.with(|s| s.auto) { util::icon("stop").into_view() } else { util::icon("zap").into_view() }}
+                            {move || st.with(|s| if s.mode == MODE_SINGLE { "연속·선승제 전용".to_string() } else if s.auto { "자동 중지".to_string() } else { s.auto_idle_label() })}
+                            {move || if st.with(|s| s.auto) { util::kbd("Esc").into_view() } else if mode() != MODE_SINGLE { util::kbd("A").into_view() } else { ().into_view() }}
                         </button>
                     </div>
-                    <div class="muted xs center mt6">"단축키: [Space] 돌리기/즉시스킵 · [A] 자동 · [R] 카운트리셋 · [Esc] 중지/입력창나오기"</div>
                 </div>
             </section>
 
@@ -1423,7 +1426,7 @@ pub fn RouletteTab() -> impl IntoView {
                     <div class="card-head">
                         <div class="row gap6">
                             <h2>{move || match mode() { MODE_STREAK => "스트라이크 기록", MODE_BEST_OF => "선승제 기록", _ => "스핀 기록" }}</h2>
-                            <span class="pill accent">{move || format!("{}회", st.with(|s| s.history.len()))}</span>
+                            <span class="count">{move || format!("{}회", st.with(|s| s.history.len()))}</span>
                         </div>
                         <div class="row gap4">
                             <button class="btn sm" title="새로운 주제를 돌릴 때 기록에 라운드 구분선을 넣습니다"
@@ -1455,14 +1458,14 @@ pub fn RouletteTab() -> impl IntoView {
                         </Show>
                     </div>
                     <div class="row wrap gap4 mb8">
-                        <button class="btn sm primary" on:click=move |_| {
+                        <button class="btn sm" on:click=move |_| {
                             let last = st.with_untracked(|s| s.history.last().cloned());
                             match last {
                                 Some(rec) => r.append_memo(&R::manual_memo_line(&rec)),
                                 None => r.append_memo(&format!("[{}] (아직 스핀 결과 없음)", util::hhmmss())),
                             }
                             util::blur_active();
-                        }>"+ 현재 결과 넣기"</button>
+                        }>{util::icon("plus")}"현재 결과 넣기"</button>
                         <button class="btn sm" on:click=move |_| {
                             let line = st.with_untracked(|s| {
                                 if s.counts.is_empty() { return None; }
@@ -1476,9 +1479,9 @@ pub fn RouletteTab() -> impl IntoView {
                                 None => util::alert("아직 돌린 통계가 없습니다."),
                             }
                             util::blur_active();
-                        }>"+ 누적 통계"</button>
+                        }>{util::icon("plus")}"누적 통계"</button>
                         <button class="btn sm ok-text" on:click=move |_| {
-                            if util::copy_text(&r.memo.get_untracked()) { r.memo_fb.set("✔ 클립보드에 복사됨!".into()); }
+                            if util::copy_text(&r.memo.get_untracked()) { r.memo_fb.set("클립보드에 복사했습니다".into()); }
                             util::blur_active();
                         }>"전체 복사"</button>
                         <button class="btn sm danger-text" on:click=move |_| {

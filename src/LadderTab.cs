@@ -297,7 +297,7 @@ namespace StrikeRoulette
                 Rect curtainRect = new Rect(18, topY + 12, Math.Max(20, w - 36), Math.Max(24, railH - 24));
                 dc.DrawRoundedRectangle(
                     MainWindow.BrushFromHex("#111E3B"),
-                    new Pen(MainWindow.BrushFromHex("#2563EB"), 1.4),
+                    new Pen(MainWindow.BrushFromHex("#4F5FE6"), 1.4),
                     curtainRect, 10, 10);
 
                 // Draw vertical guide rails across the curtain so players can see columns & add custom lines!
@@ -310,7 +310,7 @@ namespace StrikeRoulette
                 }
 
                 FormattedText cft = MakeClippedText(
-                    "❓ 가림막 ON — 출발 전 세로줄 사이 클릭으로 선 추가 가능 (첫 출발 시 공개)",
+                    "가림막 ON — 출발 전에 세로줄 사이를 클릭해 선을 추가할 수 있습니다 (첫 출발 때 공개)",
                     11.5, FontWeights.SemiBold, MainWindow.BrushFromHex("#BFDBFE"), Math.Max(40, curtainRect.Width - 28));
                 Rect badgeRect = new Rect(
                     curtainRect.Left + (curtainRect.Width - (cft.Width + 20)) * 0.5,
@@ -574,7 +574,7 @@ namespace StrikeRoulette
                 text ?? "",
                 CultureInfo.CurrentUICulture,
                 FlowDirection.LeftToRight,
-                new Typeface(new FontFamily("Malgun Gothic"), FontStyles.Normal, weight, FontStretches.Normal),
+                new Typeface(UiKit.AppFont, FontStyles.Normal, weight, FontStretches.Normal),
                 size,
                 fg);
         }
@@ -716,7 +716,7 @@ namespace StrikeRoulette
                 VerticalAlignment = VerticalAlignment.Center
             };
             StackPanel stepBtns = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-            Button minusBtn = _host.MakeSmallButton("−", "#334155", "#FFFFFF");
+            Button minusBtn = _host.MakeSmallButton("−", "#232325", "#EDEDED");
             minusBtn.Width = 30;
             minusBtn.Click += (s, e) => ChangePlayerCount(-1);
 
@@ -725,13 +725,13 @@ namespace StrikeRoulette
                 Text = "4명",
                 FontSize = 14,
                 FontWeight = FontWeights.Bold,
-                Foreground = MainWindow.BrushFromHex("#38BDF8"),
+                Foreground = MainWindow.BrushFromHex("#EDEDED"),
                 Width = 48,
                 TextAlignment = TextAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
             };
 
-            Button plusBtn = _host.MakeSmallButton("+", "#2563EB", "#FFFFFF");
+            Button plusBtn = _host.MakeSmallButton("+", "#232325", "#EDEDED");
             plusBtn.Width = 30;
             plusBtn.Click += (s, e) => ChangePlayerCount(1);
 
@@ -761,7 +761,7 @@ namespace StrikeRoulette
             StackPanel topSp = new StackPanel();
 
             DockPanel topHdr = new DockPanel { Margin = new Thickness(0, 0, 0, 7) };
-            Button bulkPlayersBtn = _host.MakeSmallButton("이름 일괄 입력", "#1E293B", "#93C5FD");
+            Button bulkPlayersBtn = _host.MakeSmallButton("이름 일괄 입력", "#232325", "#EDEDED");
             bulkPlayersBtn.Height = 24;
             bulkPlayersBtn.FontSize = 11;
             bulkPlayersBtn.Click += (s, e) => OpenBulkPlayersOnlyDialog();
@@ -770,10 +770,10 @@ namespace StrikeRoulette
 
             topHdr.Children.Add(new TextBlock
             {
-                Text = "👤 상단 출발 참가자",
+                Text = "상단 출발 참가자",
                 FontSize = 13,
                 FontWeight = FontWeights.Bold,
-                Foreground = MainWindow.BrushFromHex("#93C5FD"),
+                Foreground = MainWindow.BrushFromHex("#EDEDED"),
                 VerticalAlignment = VerticalAlignment.Center
             });
             topSp.Children.Add(topHdr);
@@ -795,18 +795,16 @@ namespace StrikeRoulette
 
             Border midBadge = new Border
             {
-                Background = MainWindow.BrushFromHex("#172554"),
-                BorderBrush = MainWindow.BrushFromHex("#2563EB"),
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(10),
-                Padding = new Thickness(10, 2, 10, 2),
+                // 웹 .connector: 배지 없이 조용한 글자 + 양옆 선
+                Background = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+                Padding = new Thickness(0),
                 Margin = new Thickness(8, 0, 8, 0),
                 Child = new TextBlock
                 {
                     Text = "▼ 사다리 다리로 무작위 연결 ▼",
-                    FontSize = 11,
-                    FontWeight = FontWeights.SemiBold,
-                    Foreground = MainWindow.BrushFromHex("#93C5FD")
+                    FontSize = 12,
+                    Foreground = MainWindow.BrushFromHex("#85858B")
                 }
             };
             SetColumn(midBadge, 1);
@@ -831,7 +829,8 @@ namespace StrikeRoulette
             DockPanel botHdr = new DockPanel { Margin = new Thickness(0, 0, 0, 7) };
             StackPanel botTools = new StackPanel { Orientation = Orientation.Horizontal };
 
-            Button shufBtn = _host.MakeSmallButton("🔀 위치 섞기", "#1E293B", "#FDE68A");
+            Button shufBtn = _host.MakeSmallButton("", "#232325", "#EDEDED");
+            UiKit.SetContent(shufBtn, "shuffle", "위치 섞기", null);
             shufBtn.Height = 24;
             shufBtn.FontSize = 11;
             shufBtn.Margin = new Thickness(0, 0, 4, 0);
@@ -844,7 +843,7 @@ namespace StrikeRoulette
             };
             botTools.Children.Add(shufBtn);
 
-            Button bulkResBtn = _host.MakeSmallButton("일괄 편집", "#1E293B", "#A7F3D0");
+            Button bulkResBtn = _host.MakeSmallButton("일괄 편집", "#232325", "#EDEDED");
             bulkResBtn.Height = 24;
             bulkResBtn.FontSize = 11;
             bulkResBtn.Click += (s, e) => OpenBulkResultsOnlyDialog();
@@ -855,29 +854,29 @@ namespace StrikeRoulette
 
             botHdr.Children.Add(new TextBlock
             {
-                Text = "🎁 하단 도착 칸",
+                Text = "하단 도착 칸",
                 FontSize = 13,
                 FontWeight = FontWeights.Bold,
-                Foreground = MainWindow.BrushFromHex("#6EE7B7"),
+                Foreground = MainWindow.BrushFromHex("#EDEDED"),
                 VerticalAlignment = VerticalAlignment.Center
             });
             botSp.Children.Add(botHdr);
 
             // Quick result preset chips inside Section B
             WrapPanel presetWrap = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
-            Button pWin1 = _host.MakeSmallButton("🎉 당첨 1명", "#065F46", "#A7F3D0");
+            Button pWin1 = _host.MakeSmallButton("당첨 1명", "#232325", "#EDEDED");
             pWin1.Margin = new Thickness(0, 0, 4, 4);
             pWin1.Click += (s, e) => ApplyResultPreset("🎉 당첨!", "꽝", 1);
 
-            Button pPen1 = _host.MakeSmallButton("💣 벌칙 1명", "#7F1D1D", "#FECACA");
+            Button pPen1 = _host.MakeSmallButton("벌칙 1명", "#232325", "#EDEDED");
             pPen1.Margin = new Thickness(0, 0, 4, 4);
             pPen1.Click += (s, e) => ApplyResultPreset("💣 벌칙!", "통과", 1);
 
-            Button pCoffee = _host.MakeSmallButton("☕ 커피 쏘기", "#78350F", "#FDE68A");
+            Button pCoffee = _host.MakeSmallButton("커피 쏘기", "#232325", "#EDEDED");
             pCoffee.Margin = new Thickness(0, 0, 4, 4);
             pCoffee.Click += (s, e) => ApplyResultPreset("☕ 커피 쏘기", "잘 마실게요", 1);
 
-            Button pRank = _host.MakeSmallButton("🏆 1~N등", "#312E81", "#C7D2FE");
+            Button pRank = _host.MakeSmallButton("1~N등", "#232325", "#EDEDED");
             pRank.Margin = new Thickness(0, 0, 0, 4);
             pRank.Click += (s, e) => ApplyRankPreset();
 
@@ -912,7 +911,7 @@ namespace StrikeRoulette
             DockPanel topBar = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
             TextBlock title = new TextBlock
             {
-                Text = "┣┫ 사다리 보드",
+                Text = "사다리 보드",
                 FontSize = 16,
                 FontWeight = FontWeights.Bold,
                 Foreground = Brushes.White,
@@ -921,19 +920,21 @@ namespace StrikeRoulette
 
             StackPanel optBtns = new StackPanel { Orientation = Orientation.Horizontal };
             // Default ON!
-            _curtainBtn = _host.MakeSmallButton("다리 가리기: ON", "#2563EB", "#FFFFFF");
+            // 웹: 켜짐 = 인디고 테두리 + 강조 글자 (채우지 않음)
+            _curtainBtn = _host.MakeSmallButton("다리 가리기: ON", "#232325", "#A9B3FA");
+            _curtainBtn.BorderBrush = MainWindow.BrushFromHex("#4F5FE6");
             _curtainBtn.Margin = new Thickness(0, 0, 6, 0);
             _curtainBtn.Click += (s, e) =>
             {
                 _board.HideBridges = !_board.HideBridges;
                 _curtainBtn.Content = _board.HideBridges ? "다리 가리기: ON" : "다리 가리기: OFF";
-                _curtainBtn.Background = MainWindow.BrushFromHex(_board.HideBridges ? "#2563EB" : "#334155");
-                _curtainBtn.Foreground = MainWindow.BrushFromHex(_board.HideBridges ? "#FFFFFF" : "#E2E8F0");
+                _curtainBtn.BorderBrush = _board.HideBridges ? MainWindow.BrushFromHex("#4F5FE6") : new SolidColorBrush(Color.FromArgb(20, 237, 237, 237));
+                _curtainBtn.Foreground = MainWindow.BrushFromHex(_board.HideBridges ? "#A9B3FA" : "#EDEDED");
                 _board.InvalidateVisual();
                 _host.FocusMainWindowForShortcuts();
             };
 
-            _densityBtn = _host.MakeSmallButton("다리 수: 보통", "#334155", "#E2E8F0");
+            _densityBtn = _host.MakeSmallButton("다리 수: 보통", "#232325", "#EDEDED");
             _densityBtn.Margin = new Thickness(0, 0, 6, 0);
             _densityBtn.Click += (s, e) =>
             {
@@ -944,7 +945,8 @@ namespace StrikeRoulette
                 _host.FocusMainWindowForShortcuts();
             };
 
-            Button regenTopBtn = _host.MakeSmallButton("🔄 사다리 재구성", "#0F172A", "#38BDF8");
+            Button regenTopBtn = _host.MakeSmallButton("", "#232325", "#EDEDED");
+            UiKit.SetContent(regenTopBtn, "rotate", "사다리 재구성", null);
             regenTopBtn.Click += (s, e) =>
             {
                 GenerateNewLadder();
@@ -969,9 +971,9 @@ namespace StrikeRoulette
             };
             _statusBannerText = new TextBlock
             {
-                Text = "세로줄 사이 클릭: 선 추가 · 우클릭: 삭제 | 상단 이름 클릭 또는 Space로 출발!",
+                Text = "세로줄 사이 클릭: 선 추가 · 우클릭: 삭제 · 상단 이름 클릭 또는 Space로 출발",
                 FontSize = 12.5,
-                Foreground = MainWindow.BrushFromHex("#93C5FD"),
+                Foreground = MainWindow.BrushFromHex("#A1A1A6"),
                 TextTrimming = TextTrimming.CharacterEllipsis
             };
             statusBox.Child = _statusBannerText;
@@ -994,17 +996,20 @@ namespace StrikeRoulette
             botGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
             botGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.95, GridUnitType.Star) });
 
-            _nextStartBtn = _host.MakeStyledButton("▶ 다음 참가자 출발 (Space)", "#059669", "#FFFFFF", 13.5, 42);
+            _nextStartBtn = _host.MakeStyledButton("", "#2563EB", "#FFFFFF", 14, 44);
+            UiKit.SetContent(_nextStartBtn, "play", "다음 참가자 출발", "Space");
             _nextStartBtn.Click += (s, e) => HandleSpaceKey();
             SetColumn(_nextStartBtn, 0);
             botGrid.Children.Add(_nextStartBtn);
 
-            _autoSeqBtn = _host.MakeStyledButton("⚡ 순서대로 자동 출발", "#2563EB", "#FFFFFF", 13, 42);
+            _autoSeqBtn = _host.MakeStyledButton("", "#232325", "#EDEDED", 14, 44);
+            UiKit.SetContent(_autoSeqBtn, "zap", "순서대로 자동 출발", null);
             _autoSeqBtn.Click += (s, e) => ToggleAutoSequence();
             SetColumn(_autoSeqBtn, 2);
             botGrid.Children.Add(_autoSeqBtn);
 
-            Button revealAllBtn = _host.MakeStyledButton("⏩ 전체 결과 보기", "#475569", "#FFFFFF", 13, 42);
+            Button revealAllBtn = _host.MakeStyledButton("", "#232325", "#EDEDED", 14, 44);
+            UiKit.SetContent(revealAllBtn, "eye", "전체 결과 보기", null);
             revealAllBtn.Click += (s, e) => RevealAllImmediately();
             SetColumn(revealAllBtn, 4);
             botGrid.Children.Add(revealAllBtn);
@@ -1033,7 +1038,7 @@ namespace StrikeRoulette
                 Foreground = Brushes.White,
                 VerticalAlignment = VerticalAlignment.Center
             };
-            Button clearTraceBtn = _host.MakeSmallButton("경로 지우기", "#334155", "#CBD5E1");
+            Button clearTraceBtn = _host.MakeSmallButton("경로 지우기", "#232325", "#EDEDED");
             clearTraceBtn.Click += (s, e) =>
             {
                 ResetTracesOnly();
@@ -1076,7 +1081,8 @@ namespace StrikeRoulette
             };
             footer.Children.Add(_copyFeedbackText);
 
-            Button copyBtn = _host.MakeStyledButton("📋 사다리 결과 복사하기", "#334155", "#34D399", 13, 38);
+            Button copyBtn = _host.MakeStyledButton("", "#232325", "#EDEDED", 15, 44);
+            UiKit.SetContent(copyBtn, "copy", "결과 복사", null);
             copyBtn.Click += (s, e) => CopyResultsToClipboard();
             footer.Children.Add(copyBtn);
             SetRow(footer, 2);
@@ -1407,7 +1413,7 @@ namespace StrikeRoulette
             _board.InvalidateVisual();
 
             _copyFeedbackText.Text = "";
-            _statusBannerText.Text = "새 사다리 준비 완료! 세로줄 사이 클릭으로 선 추가(우클릭 삭제) 또는 Space로 출발하세요.";
+            _statusBannerText.Text = "새 사다리 준비 완료 — 세로줄 사이 클릭으로 선 추가, 우클릭으로 삭제, Space로 출발";
             UpdateActionButtonsUI();
             RefreshMatchResultListUI();
         }
@@ -1526,11 +1532,11 @@ namespace StrikeRoulette
 
             if (anyCompleted)
             {
-                _statusBannerText.Text = string.Format("✏️ 가로선 추가됨 (직접 추가 {0}개) — 사다리가 변경되어 경로를 다시 출발합니다.", customCnt);
+                _statusBannerText.Text = string.Format("가로선 추가 (직접 추가 {0}개) — 사다리가 바뀌어 경로를 다시 출발합니다", customCnt);
             }
             else
             {
-                _statusBannerText.Text = string.Format("✏️ {0}번~{1}번 줄 사이에 가로선을 추가했습니다 (직접 추가 {2}개 · 우클릭 시 삭제)",
+                _statusBannerText.Text = string.Format("{0}번~{1}번 줄 사이에 가로선을 추가했습니다 (직접 추가 {2}개 · 우클릭으로 삭제)",
                     leftCol + 1, leftCol + 2, customCnt);
             }
         }
@@ -1562,8 +1568,8 @@ namespace StrikeRoulette
             RefreshMatchResultListUI();
 
             _statusBannerText.Text = anyCompleted
-                ? "🗑️ 가로선을 삭제했습니다 — 변경된 사다리로 다시 출발해 주세요."
-                : "🗑️ 선택한 가로선을 삭제했습니다.";
+                ? "가로선을 삭제했습니다 — 바뀐 사다리로 다시 출발해 주세요"
+                : "선택한 가로선을 삭제했습니다";
         }
 
         private void ResetTracesOnly()
@@ -1599,7 +1605,7 @@ namespace StrikeRoulette
                 _board.HighlightPlayer = playerIdx;
                 _board.InvalidateVisual();
                 string destRes = _results[_endCols[playerIdx]];
-                _statusBannerText.Text = string.Format("🔎 [{0}] → [{1}]", _players[playerIdx], destRes);
+                _statusBannerText.Text = string.Format("[{0}] → [{1}]", _players[playerIdx], destRes);
                 return;
             }
 
@@ -1646,7 +1652,7 @@ namespace StrikeRoulette
             _board.AnimatingPlayer = playerIdx;
             _board.AnimProgress = 0.0;
             _board.HighlightPlayer = playerIdx;
-            _statusBannerText.Text = string.Format("🏃 [{0}] 사다리 이동 중... (한 번 더 누르면 즉시 도착)", _players[playerIdx]);
+            _statusBannerText.Text = string.Format("[{0}] 이동 중 — 한 번 더 누르면 바로 도착", _players[playerIdx]);
             UpdateActionButtonsUI();
             _board.InvalidateVisual();
             _animTimer.Start();
@@ -1698,7 +1704,7 @@ namespace StrikeRoulette
             else
                 SoundEffects.PlayReach(_host.IsSoundEnabled);
 
-            _statusBannerText.Text = string.Format("✔ [{0}] 도착 결과 → [{1}]", _players[doneIdx], resText);
+            _statusBannerText.Text = string.Format("[{0}] 도착 → [{1}]", _players[doneIdx], resText);
             RefreshMatchResultListUI();
             UpdateActionButtonsUI();
 
@@ -1758,7 +1764,7 @@ namespace StrikeRoulette
             _board.InvalidateVisual();
 
             SoundEffects.PlayWin(_host.IsSoundEnabled);
-            _statusBannerText.Text = "✨ 모든 참가자의 사다리 결과가 공개되었습니다! (이름을 클릭하면 개별 경로가 강조됩니다)";
+            _statusBannerText.Text = "모든 참가자의 결과를 공개했습니다 — 이름을 누르면 경로가 강조됩니다";
             RefreshMatchResultListUI();
             UpdateActionButtonsUI();
         }
@@ -1768,27 +1774,27 @@ namespace StrikeRoulette
             if (_nextStartBtn == null || _autoSeqBtn == null) return;
             if (_animPlayer >= 0)
             {
-                _nextStartBtn.Content = "⏩ 즉시 도착 (Space)";
+                UiKit.SetContent(_nextStartBtn, "forward", "즉시 도착", "Space");
                 _nextStartBtn.Background = MainWindow.BrushFromHex("#4F46E5");
             }
             else
             {
                 int next = GetNextUncompletedPlayer();
-                _nextStartBtn.Content = (next >= 0)
-                    ? string.Format("▶ {0} 출발 (Space)", _players[next])
-                    : "🔄 다시 출발 (Space)";
-                _nextStartBtn.Background = MainWindow.BrushFromHex("#059669");
+                UiKit.SetContent(_nextStartBtn, "play", (next >= 0) ? string.Format("{0} 출발", _players[next]) : "다시 출발", "Space");
+                _nextStartBtn.Background = MainWindow.BrushFromHex("#2563EB");
             }
 
             if (_autoSequenceRunning)
             {
-                _autoSeqBtn.Content = "⏹ 자동 출발 중지";
-                _autoSeqBtn.Background = MainWindow.BrushFromHex("#DC2626");
+                UiKit.SetContent(_autoSeqBtn, "stop", "자동 출발 중지", null);
+                _autoSeqBtn.Background = MainWindow.BrushFromHex("#301C1E");
+                _autoSeqBtn.Foreground = MainWindow.BrushFromHex("#F2A7A9");
             }
             else
             {
-                _autoSeqBtn.Content = "⚡ 순서대로 자동 출발";
-                _autoSeqBtn.Background = MainWindow.BrushFromHex("#2563EB");
+                UiKit.SetContent(_autoSeqBtn, "zap", "순서대로 자동 출발", null);
+                _autoSeqBtn.Background = MainWindow.BrushFromHex("#232325");
+                _autoSeqBtn.Foreground = MainWindow.BrushFromHex("#EDEDED");
             }
         }
 
@@ -1892,7 +1898,7 @@ namespace StrikeRoulette
             try
             {
                 Clipboard.SetText(sb.ToString().TrimEnd());
-                _copyFeedbackText.Text = "✔ 클립보드에 복사되었습니다!";
+                _copyFeedbackText.Text = "클립보드에 복사했습니다";
             }
             catch { }
             _host.FocusMainWindowForShortcuts();

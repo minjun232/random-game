@@ -157,7 +157,7 @@ impl L {
             out.join("\n")
         });
         if util::copy_text(&text) {
-            self.copy_fb.set("✔ 클립보드에 복사되었습니다!".into());
+            self.copy_fb.set("클립보드에 복사했습니다".into());
         }
         util::blur_active();
     }
@@ -284,7 +284,7 @@ pub fn LotsTab() -> impl IntoView {
                         view! {
                             <div class="ticket closed" class:small=small on:click=move |_| { util::blur_active(); l.pick(i); }>
                                 <span class="t-cap">{format!("#{}번 제비", t.slot)}</span>
-                                <span class="t-icon">"🎫"</span>
+                                <span class="t-icon">{util::icon("ticket")}</span>
                                 <span class="t-hint">"클릭해 뽑기"</span>
                             </div>
                         }
@@ -316,7 +316,7 @@ pub fn LotsTab() -> impl IntoView {
         st.with(|s| {
             let rem = s.tickets.iter().filter(|t| !t.revealed).count();
             if rem == 0 {
-                "모든 제비가 공개되었습니다! [다시 섞기] 또는 Space로 새 판을 시작하세요.".to_string()
+                "모든 제비를 공개했습니다 — 다시 섞기 또는 Space로 새 판을 시작하세요.".to_string()
             } else {
                 let next = s.drawers.get(s.picked_seq).map(|n| format!(" · 다음 차례: [{}]", n)).unwrap_or_default();
                 format!("남은 제비: {} / {}개{}", rem, s.tickets.len(), next)
@@ -328,7 +328,7 @@ pub fn LotsTab() -> impl IntoView {
         st.with(|s| {
             if s.mode == 1 {
                 let unit = if s.rank_suffix { "등" } else { "번" };
-                return Some((format!("🔢 순서 뽑기 (1{}~{}{})", unit, s.tickets.len(), unit), "info"));
+                return Some((format!("순서 뽑기 1{}~{}{}", unit, s.tickets.len(), unit), "info"));
             }
             if !s.show_hint {
                 return None;
@@ -344,7 +344,7 @@ pub fn LotsTab() -> impl IntoView {
         st.with(|s| {
             let picked = s.picked();
             if picked.is_empty() {
-                return view! { <div class="empty">"아직 뽑은 제비가 없습니다."<br/>"가운데 카드를 클릭하거나 Space를 눌러 뽑아보세요!"</div> }.into_view();
+                return view! { <div class="empty">"아직 뽑은 제비가 없습니다."<br/>"가운데 카드를 클릭하거나 Space를 눌러 뽑아 보세요."</div> }.into_view();
             }
             picked
                 .into_iter()
@@ -372,7 +372,7 @@ pub fn LotsTab() -> impl IntoView {
                 <div class="scroll grow">
                     <div class="section-title">"뽑기 방식 선택"</div>
                     <div class="seg full">
-                        {["🎯 당첨·꽝", "🔢 순서 뽑기", "✏️ 직접 편집"].into_iter().enumerate().map(|(i, n)| view! {
+                        {["당첨·꽝", "순서 뽑기", "직접 편집"].into_iter().enumerate().map(|(i, n)| view! {
                             <button class="seg-btn" class:active=move || mode() == i on:click=move |_| set_mode(i)>{n}</button>
                         }).collect_view()}
                     </div>
@@ -384,7 +384,7 @@ pub fn LotsTab() -> impl IntoView {
                             <div class="row">
                                 <button class="btn sq" on:click=move |_| change_total(-1)>"−"</button>
                                 <b class="step-val">{move || format!("{}개", st.with(|s| s.total))}</b>
-                                <button class="btn sq primary" on:click=move |_| change_total(1)>"+"</button>
+                                <button class="btn sq" on:click=move |_| change_total(1)>"+"</button>
                             </div>
                         </div>
                     </Show>
@@ -394,7 +394,7 @@ pub fn LotsTab() -> impl IntoView {
                             <div class="row">
                                 <button class="btn sq" on:click=move |_| change_special(-1)>"−"</button>
                                 <b class="step-val">{move || format!("{}개", st.with(|s| s.special))}</b>
-                                <button class="btn sq primary" on:click=move |_| change_special(1)>"+"</button>
+                                <button class="btn sq" on:click=move |_| change_special(1)>"+"</button>
                             </div>
                         </div>
                         <label class="field-label">"주요 제비 문구 (당첨 / 벌칙 등)"</label>
@@ -435,7 +435,7 @@ pub fn LotsTab() -> impl IntoView {
                                 let extra = if s.custom.len() > 6 { format!(" 외 {}장", s.custom.len() - 6) } else { String::new() };
                                 format!("현재 총 {}장 구성됨:\n{}{}", s.custom.len(), preview.join(", "), extra)
                             })}</div>
-                            <button class="btn violet full" on:click=open_custom>"📝 제비 문구 목록 편집하기"</button>
+                            <button class="btn full" on:click=open_custom>{util::icon("pencil")}"제비 문구 편집"</button>
                         </div>
                     </Show>
                     <div class="hr"></div>
@@ -445,12 +445,12 @@ pub fn LotsTab() -> impl IntoView {
                         <button class="btn sm" on:click=open_drawers>"명단 설정"</button>
                     </div>
                 </div>
-                <button class="btn warn lg mt10" on:click=move |_| { l.reshuffle(); util::blur_active(); }>"🎲 설정대로 제비 새로 섞기"</button>
+                <button class="btn lg mt12" on:click=move |_| { l.reshuffle(); util::blur_active(); }>{util::icon("shuffle")}"설정대로 새로 섞기"</button>
             </section>
 
             <section class="card col">
                 <div class="card-head">
-                    <h2>"🎫 제비뽑기 보드"</h2>
+                    <h2>"제비뽑기 보드"</h2>
                     <Show when=move || mode() != 1>
                         <button class="btn sm" on:click=move |_| { st.update(|s| s.show_hint = !s.show_hint); util::blur_active(); }>
                             {move || if st.with(|s| s.show_hint) { "남은 당첨 수 표시: ON" } else { "남은 당첨 수 표시: OFF" }}
@@ -463,11 +463,13 @@ pub fn LotsTab() -> impl IntoView {
                 </div>
                 <div class="board-bg grow scroll"><div class="tickets">{tickets_view}</div></div>
                 <div class="action-grid three mt10">
-                    <button class="btn lg" class:warn=move || !all_done() class:success=all_done on:click=move |_| l.space()>
-                        {move || if all_done() { "🔄 새로 섞어서 다시 시작 (Space)" } else { "👆 랜덤 1개 뽑기 (Space)" }}
+                    <button class="btn lg primary" on:click=move |_| l.space()>
+                        {move || if all_done() { util::icon("rotate").into_view() } else { util::icon("ticket").into_view() }}
+                        {move || if all_done() { "새로 섞어 다시 시작" } else { "랜덤 1개 뽑기" }}
+                        {util::kbd("Space")}
                     </button>
-                    <button class="btn lg" on:click=move |_| l.reveal_all()>"👀 남은 제비 모두 공개"</button>
-                    <button class="btn lg primary" on:click=move |_| { l.reshuffle(); util::blur_active(); }>"🔄 다시 섞기"</button>
+                    <button class="btn lg" on:click=move |_| l.reveal_all()>{util::icon("eye")}"남은 제비 모두 공개"</button>
+                    <button class="btn lg" on:click=move |_| { l.reshuffle(); util::blur_active(); }>{util::icon("rotate")}"다시 섞기"</button>
                 </div>
             </section>
 
@@ -475,7 +477,7 @@ pub fn LotsTab() -> impl IntoView {
                 <div class="card-head"><h2>"제비 뽑기 기록"</h2></div>
                 <div class="list grow">{log_view}</div>
                 <div class="ok small right mt8">{move || l.copy_fb.get()}</div>
-                <button class="btn lg ok-text mt4" on:click=move |_| l.copy()>"📋 제비뽑기 결과 복사"</button>
+                <button class="btn lg ok-text mt4" on:click=move |_| l.copy()>{util::icon("copy")}"결과 복사"</button>
             </section>
         </div>
     }

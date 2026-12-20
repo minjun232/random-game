@@ -5,12 +5,24 @@ $wpfDir = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF"
 $fxDir = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319"
 
 $tmpExe = Join-Path $PSScriptRoot "StrikeRoulette_build.exe"
-$bakExe = Join-Path $PSScriptRoot "prev_instance.bak"
+$bakExe = Join-Path $env:TEMP "StrikeRoulette_prev_instance.bak"
 $outDir = Split-Path -Parent $PSScriptRoot
-$oldKorName = "$([char]0xC5F0)$([char]0xC18D)$([char]0xB8F0)$([char]0xB81B).exe"
-$oldExe = Join-Path $outDir $oldKorName
+# Working exe (not a release, not uploaded to GitHub). Korean name as unicode escapes (PowerShell 5.1 reads BOM-less UTF-8 as ANSI)
 $korName = "$([char]0xB79C)$([char]0xB364)$([char]0xAC8C)$([char]0xC784).exe"
 $outExe = Join-Path $outDir $korName
+
+# Pack the Pretendard fonts as WPF resources (<assembly name>.g.resources) so they live only inside the exe.
+# Keys must be lowercase paths for pack://application:,,,/ lookup.
+$resFile = Join-Path $PSScriptRoot "StrikeRoulette_build.g.resources"
+$writer = New-Object System.Resources.ResourceWriter($resFile)
+try {
+    foreach ($w in @("Regular", "Medium", "SemiBold", "Bold")) {
+        $bytes = [System.IO.File]::ReadAllBytes((Join-Path $PSScriptRoot "fonts\Pretendard-$w.otf"))
+        $writer.AddResource(("fonts/pretendard-{0}.otf" -f $w.ToLowerInvariant()), (New-Object System.IO.MemoryStream(, $bytes)))
+    }
+} finally {
+    $writer.Close()
+}
 
 Push-Location $PSScriptRoot
 try {
@@ -22,6 +34,7 @@ try {
         /utf8output `
         "/win32icon:app.ico" `
         "/resource:app.ico,StrikeRoulette.app.ico" `
+        "/resource:StrikeRoulette_build.g.resources,StrikeRoulette_build.g.resources" `
         "/out:StrikeRoulette_build.exe" `
         "/r:$wpfDir\PresentationFramework.dll" `
         "/r:$wpfDir\PresentationCore.dll" `
@@ -38,22 +51,14 @@ try {
     }
 } finally {
     Pop-Location
-}
-
-if (Test-Path -LiteralPath $oldExe) {
-    try {
-        Remove-Item -LiteralPath $oldExe -Force -ErrorAction Stop
-    } catch {
-        Remove-Item -LiteralPath $bakExe -Force -ErrorAction SilentlyContinue
-        Move-Item -Force -LiteralPath $oldExe -Destination $bakExe -ErrorAction SilentlyContinue
-    }
+    Remove-Item -LiteralPath $resFile -Force -ErrorAction SilentlyContinue
 }
 
 if (Test-Path -LiteralPath $outExe) {
     try {
         Remove-Item -LiteralPath $outExe -Force -ErrorAction Stop
     } catch {
-        # Running EXE lock: move old image aside via NTFS FILE_SHARE_DELETE
+        # A running exe is locked: move it aside to TEMP (NTFS FILE_SHARE_DELETE)
         Remove-Item -LiteralPath $bakExe -Force -ErrorAction SilentlyContinue
         Move-Item -Force -LiteralPath $outExe -Destination $bakExe
     }

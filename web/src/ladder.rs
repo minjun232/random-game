@@ -85,7 +85,7 @@ impl LdState {
         self.auto_seq = false;
         self.revealed = false; // 새 사다리는 다시 가림
         self.rebuild_paths();
-        self.status = "새 사다리 준비 완료! 세로줄 사이 클릭으로 선 추가(우클릭 삭제) 또는 Space로 출발하세요.".into();
+        self.status = "새 사다리 준비 완료 — 세로줄 사이 클릭으로 선 추가, 우클릭으로 삭제, Space로 출발".into();
     }
 
     fn rebuild_paths(&mut self) {
@@ -259,12 +259,12 @@ impl Lad {
             let custom = s.bridges.iter().filter(|b| b.custom).count();
             s.status = match add_msg {
                 Some(left) if !any => format!(
-                    "✏️ {}번~{}번 줄 사이에 가로선을 추가했습니다 (직접 추가 {}개 · 우클릭 시 삭제)",
+                    "{}번~{}번 줄 사이에 가로선을 추가했습니다 (직접 추가 {}개 · 우클릭으로 삭제)",
                     left + 1, left + 2, custom
                 ),
-                Some(_) => format!("✏️ 가로선 추가됨 (직접 추가 {}개) — 사다리가 변경되어 경로를 다시 출발합니다.", custom),
-                None if any => "🗑️ 가로선을 삭제했습니다 — 변경된 사다리로 다시 출발해 주세요.".into(),
-                None => "🗑️ 선택한 가로선을 삭제했습니다.".into(),
+                Some(_) => format!("가로선 추가 (직접 추가 {}개) — 사다리가 바뀌어 경로를 다시 출발합니다", custom),
+                None if any => "가로선을 삭제했습니다 — 바뀐 사다리로 다시 출발해 주세요".into(),
+                None => "선택한 가로선을 삭제했습니다".into(),
             };
         });
     }
@@ -334,7 +334,7 @@ impl Lad {
             s.revealed = true; // 첫 출발 시 가림막을 걷고 이번 판 동안 유지
             s.anim_player = Some(p);
             s.highlight = Some(p);
-            s.status = format!("🏃 [{}] 사다리 이동 중... (한 번 더 누르면 즉시 도착)", s.players[p]);
+            s.status = format!("[{}] 이동 중 — 한 번 더 누르면 바로 도착", s.players[p]);
         });
         let start_loop = self.anim.try_update_value(|a| {
             a.t0 = util::now_ms();
@@ -397,7 +397,7 @@ impl Lad {
             }
             s.highlight = Some(done);
             res = s.result_of(done);
-            s.status = format!("✔ [{}] 도착 결과 → [{}]", s.players[done], res);
+            s.status = format!("[{}] 도착 → [{}]", s.players[done], res);
             if s.auto_seq {
                 next = s.next_uncompleted();
                 if next.is_none() {
@@ -420,7 +420,7 @@ impl Lad {
         if done {
             self.st.update(|s| {
                 s.highlight = Some(p);
-                s.status = format!("🔎 [{}] → [{}]", s.players[p], s.result_of(p));
+                s.status = format!("[{}] → [{}]", s.players[p], s.result_of(p));
             });
             return;
         }
@@ -469,7 +469,7 @@ impl Lad {
             s.completed.iter_mut().for_each(|c| *c = true);
             s.revealed = true;
             s.highlight = None;
-            s.status = "✨ 모든 참가자의 사다리 결과가 공개되었습니다! (이름을 클릭하면 개별 경로가 강조됩니다)".into();
+            s.status = "모든 참가자의 결과를 공개했습니다 — 이름을 누르면 경로가 강조됩니다".into();
         });
         util::play(Sfx::Win);
     }
@@ -508,7 +508,7 @@ impl Lad {
             out.join("\n")
         });
         if util::copy_text(&text) {
-            self.copy_fb.set("✔ 클립보드에 복사되었습니다!".into());
+            self.copy_fb.set("클립보드에 복사했습니다".into());
         }
         util::blur_active();
     }
@@ -577,7 +577,7 @@ fn draw_ladder(canvas: &web_sys::HtmlCanvasElement, s: &LdState, hv: &Hover, pro
         }
         let _ = ctx.set_line_dash(&js_sys::Array::new());
         ctx.set_font(&font(11.5, 600));
-        let msg = util::clip_text(&ctx, "❓ 가림막 ON — 출발 전 세로줄 사이 클릭으로 선 추가 가능 (첫 출발 시 공개)", (cw - 28.0).max(40.0));
+        let msg = util::clip_text(&ctx, "가림막 ON — 출발 전에 세로줄 사이를 클릭해 선을 추가할 수 있습니다 (첫 출발 때 공개)", (cw - 28.0).max(40.0));
         let tw = ctx.measure_text(&msg).map(|m| m.width()).unwrap_or(0.0);
         let bx = cx + (cw - (tw + 20.0)) / 2.0;
         util::round_rect(&ctx, bx, cy + 8.0, tw + 20.0, 23.0, 11.0);
@@ -981,11 +981,11 @@ pub fn LadderTab() -> impl IntoView {
     let next_label = move || {
         st.with(|s| {
             if s.anim_player.is_some() {
-                "⏩ 즉시 도착 (Space)".to_string()
+                "즉시 도착".to_string()
             } else {
                 match s.next_uncompleted() {
-                    Some(n) => format!("▶ {} 출발 (Space)", s.players[n]),
-                    None => "🔄 다시 출발 (Space)".into(),
+                    Some(n) => format!("{} 출발", s.players[n]),
+                    None => "다시 출발".into(),
                 }
             }
         })
@@ -1000,13 +1000,13 @@ pub fn LadderTab() -> impl IntoView {
                     <div class="row">
                         <button class="btn sq" on:click=move |_| l.change_count(-1)>"−"</button>
                         <b class="step-val accent-text">{move || format!("{}명", st.with(|s| s.count))}</b>
-                        <button class="btn sq primary" on:click=move |_| l.change_count(1)>"+"</button>
+                        <button class="btn sq" on:click=move |_| l.change_count(1)>"+"</button>
                     </div>
                 </div>
                 <div class="scroll grow">
                     <div class="subcard accent">
                         <div class="row between mb8">
-                            <b class="accent-text">"👤 상단 출발 참가자"</b>
+                            <b>"상단 출발 참가자"</b>
                             <button class="btn xs" on:click=open_bulk_players>"이름 일괄 입력"</button>
                         </div>
                         <div class="entry-grid">{player_inputs}</div>
@@ -1014,18 +1014,18 @@ pub fn LadderTab() -> impl IntoView {
                     <div class="connector"><span>"▼ 사다리 다리로 무작위 연결 ▼"</span></div>
                     <div class="subcard green">
                         <div class="row between mb8">
-                            <b class="ok">"🎁 하단 도착 칸"</b>
+                            <b>"하단 도착 칸"</b>
                             <div class="row gap4">
                                 <button class="btn xs warn-text" on:click=move |_| {
                                     st.update(|s| util::shuffle(&mut s.results));
                                     l.rows_rev.update(|v| *v += 1);
                                     util::blur_active();
-                                }>"🔀 위치 섞기"</button>
-                                <button class="btn xs ok" on:click=open_bulk_results>"일괄 편집"</button>
+                                }>{util::icon("shuffle")}"위치 섞기"</button>
+                                <button class="btn xs" on:click=open_bulk_results>"일괄 편집"</button>
                             </div>
                         </div>
                         <div class="row wrap gap4 mb8">
-                            {[("🎉 당첨 1명", "🎉 당첨!", "꽝"), ("💣 벌칙 1명", "💣 벌칙!", "통과"), ("☕ 커피 쏘기", "☕ 커피 쏘기", "잘 마실게요")]
+                            {[("당첨 1명", "🎉 당첨!", "꽝"), ("벌칙 1명", "💣 벌칙!", "통과"), ("커피 쏘기", "☕ 커피 쏘기", "잘 마실게요")]
                                 .into_iter().map(|(label, hit, miss)| view! {
                                     <button class="btn xs" on:click=move |_| {
                                         let n = st.with_untracked(|s| s.count);
@@ -1035,7 +1035,7 @@ pub fn LadderTab() -> impl IntoView {
                             <button class="btn xs" on:click=move |_| {
                                 let n = st.with_untracked(|s| s.count);
                                 l.apply_results((1..=n).map(|i| format!("{}등", i)).collect());
-                            }>"🏆 1~N등"</button>
+                            }>"1~N등"</button>
                         </div>
                         <div class="entry-grid">{result_inputs}</div>
                     </div>
@@ -1044,30 +1044,34 @@ pub fn LadderTab() -> impl IntoView {
 
             <section class="card col">
                 <div class="card-head">
-                    <h2>"┣┫ 사다리 보드"</h2>
+                    <h2>"사다리 보드"</h2>
                     <div class="row gap6">
-                        <button class="btn sm" class:primary=move || st.with(|s| s.hide)
+                        <button class="btn sm" class:accent=move || st.with(|s| s.hide)
                             on:click=move |_| { st.update(|s| s.hide = !s.hide); util::blur_active(); }>
                             {move || if st.with(|s| s.hide) { "다리 가리기: ON" } else { "다리 가리기: OFF" }}
                         </button>
                         <button class="btn sm" on:click=move |_| { st.update(|s| s.dense = !s.dense); l.regenerate(); util::blur_active(); }>
                             {move || if st.with(|s| s.dense) { "다리 수: 많음" } else { "다리 수: 보통" }}
                         </button>
-                        <button class="btn sm accent-text" on:click=move |_| { l.regenerate(); util::blur_active(); }>"🔄 사다리 재구성"</button>
+                        <button class="btn sm" on:click=move |_| { l.regenerate(); util::blur_active(); }>{util::icon("rotate")}"사다리 재구성"</button>
                     </div>
                 </div>
-                <div class="status-bar accent-text ellipsis">{move || st.with(|s| s.status.clone())}</div>
+                <div class="status-bar ellipsis">{move || st.with(|s| s.status.clone())}</div>
                 <div class="canvas-wrap grow">
                     <canvas node_ref=canvas_ref on:mousemove=on_move on:mousedown=on_down on:mouseleave=on_leave
                         on:contextmenu=move |e| e.prevent_default()></canvas>
                 </div>
                 <div class="action-grid three mt10">
-                    <button class="btn lg" class:success=move || !animating() class:alt=animating on:click=move |_| l.space()>{next_label}</button>
-                    <button class="btn lg" class:primary=move || !st.with(|s| s.auto_seq) class:danger=move || st.with(|s| s.auto_seq)
-                        on:click=move |_| l.toggle_auto()>
-                        {move || if st.with(|s| s.auto_seq) { "⏹ 자동 출발 중지" } else { "⚡ 순서대로 자동 출발" }}
+                    <button class="btn lg" class:primary=move || !animating() class:alt=animating on:click=move |_| l.space()>
+                        {move || if animating() { util::icon("forward").into_view() } else { util::icon("play").into_view() }}
+                        <span class="ellipsis">{next_label}</span>{util::kbd("Space")}
                     </button>
-                    <button class="btn lg" on:click=move |_| l.reveal_all()>"⏩ 전체 결과 보기"</button>
+                    <button class="btn lg" class:danger=move || st.with(|s| s.auto_seq)
+                        on:click=move |_| l.toggle_auto()>
+                        {move || if st.with(|s| s.auto_seq) { util::icon("stop").into_view() } else { util::icon("zap").into_view() }}
+                        {move || if st.with(|s| s.auto_seq) { "자동 출발 중지" } else { "순서대로 자동 출발" }}
+                    </button>
+                    <button class="btn lg" on:click=move |_| l.reveal_all()>{util::icon("eye")}"전체 결과 보기"</button>
                 </div>
             </section>
 
@@ -1078,7 +1082,7 @@ pub fn LadderTab() -> impl IntoView {
                 </div>
                 <div class="list grow">{match_list}</div>
                 <div class="ok small right mt8">{move || l.copy_fb.get()}</div>
-                <button class="btn lg ok-text mt4" on:click=move |_| l.copy()>"📋 사다리 결과 복사하기"</button>
+                <button class="btn lg ok-text mt4" on:click=move |_| l.copy()>{util::icon("copy")}"결과 복사"</button>
             </section>
         </div>
     }

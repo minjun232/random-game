@@ -1,6 +1,6 @@
-# 랜덤 게임 v2.0 (웹 버전)
+# 랜덤 게임 v2.1 (웹 버전)
 
-데스크톱 v1.2(`랜덤게임_v1.2.exe`)의 4개 탭을 **Rust(Leptos) → WebAssembly**로 옮긴 웹 페이지입니다.
+데스크톱 v2.1(`랜덤게임_v2.1.exe`)과 같은 4개 탭·같은 디자인을 **Rust(Leptos) → WebAssembly**로 옮긴 웹 페이지입니다.
 
 - 🎡 연속 룰렛: 연속 / 선승제(2~5선승) / 단판, 자동 돌리기, 속도 4단계, 메모장
 - ┣┫ 사다리 게임: 가림막, 가로선 직접 추가(클릭)·삭제(우클릭), 순서대로 자동 출발
@@ -46,4 +46,4 @@ powershell -ExecutionPolicy Bypass -File .\web\build.ps1 -Serve   # http://127.0
 | `src/ladder.rs` | 탭 1 사다리 게임 |
 | `src/lots.rs` | 탭 2 제비뽑기 |
 | `src/team.rs` | 탭 3 팀 나누기 |
-| `style.css` | v1.2 디자인(그래파이트 + 인디고) |
+| `style.css` | 디자인 (게임 테이블 콘셉트: 그래파이트 + 인디고 강조, 선 아이콘, 단축키 키캡) |

@@ -478,7 +478,7 @@ pub fn TeamTab() -> impl IntoView {
                                 st.update(|s| { s.members.remove(i); });
                                 t.after_members_changed();
                                 util::blur_active();
-                            }>"✕"</button>
+                            }>{util::icon("x")}</button>
                         </div>
                     }
                     .into_view()
@@ -491,7 +491,7 @@ pub fn TeamTab() -> impl IntoView {
         st.with(|s| {
             let c = s.seed_count();
             if c > s.team_count {
-                (format!("⚠️ 시드 초과: {} / {}명 (시드 해제 필요)", c, s.team_count), "danger-text bold")
+                (format!("시드 초과: {} / {}명 (시드 해제 필요)", c, s.team_count), "neg bold")
             } else {
                 (format!("★ 시드 현황: {} / {}명 (팀 수 이하)", c, s.team_count), if c > 0 { "warn-text" } else { "muted" })
             }
@@ -502,7 +502,7 @@ pub fn TeamTab() -> impl IntoView {
         st.with(|s| {
             if s.teams.is_empty() {
                 return view! {
-                    <div class="empty big">"왼쪽에서 팀 개수를 고르고 참가자를 추가한 뒤"<br/>"아래 [🎲 랜덤 팀 나누기! (Space)] 버튼을 눌러주세요."</div>
+                    <div class="empty big">"왼쪽에서 팀 개수를 고르고 참가자를 추가한 뒤"<br/>"아래 [랜덤 팀 나누기] 버튼이나 Space를 눌러 주세요."</div>
                 }
                 .into_view();
             }
@@ -519,7 +519,7 @@ pub fn TeamTab() -> impl IntoView {
                             format!("{}명", list.len())
                         };
                         view! {
-                            <div class="team-card" style=format!("border-color:{}", if preview { "#4B5060" } else { col })>
+                            <div class="team-card" style=format!("border-top-color:{}", if preview { "#4B5060" } else { col })>
                                 <div class="row between mb8">
                                     <span class="row gap6"><span class="dot lg" style:background=col></span><b class="team-name">{format!("{}팀", ti + 1)}</b></span>
                                     <span class=if tier { "pill info" } else { "pill" }>{badge}</span>
@@ -530,9 +530,11 @@ pub fn TeamTab() -> impl IntoView {
                                     view! {
                                         <div class="chips">
                                             {list.iter().map(|m| {
-                                                let label = if m.leader { format!("👑 {}", m.name) } else if m.seed && !tier { format!("★ {}", m.name) } else { m.name.clone() };
+                                                let label = if m.seed && !tier && !m.leader { format!("★ {}", m.name) } else { m.name.clone() };
+                                                let leader = m.leader;
                                                 view! {
-                                                    <span class="member-chip" class:leader=m.leader>
+                                                    <span class="member-chip" class:leader=leader>
+                                                        {leader.then(|| util::icon("crown"))}
                                                         {label}
                                                         {tier.then(|| view! { <span class=tier_class(m.tier)>{format!("{}티어", m.tier)}</span> })}
                                                     </span>
@@ -553,11 +555,11 @@ pub fn TeamTab() -> impl IntoView {
     let split_label = move || {
         st.with(|s| {
             if s.shuffling && !s.seed_exceeded() {
-                "🎲 팀 섞는 중...".to_string()
+                "팀 섞는 중".to_string()
             } else if s.round > 0 {
-                "🎲 다시 랜덤 팀 나누기! (Space)".to_string()
+                "다시 팀 나누기".to_string()
             } else {
-                "🎲 랜덤 팀 나누기! (Space)".to_string()
+                "랜덤 팀 나누기".to_string()
             }
         })
     };
@@ -579,13 +581,13 @@ pub fn TeamTab() -> impl IntoView {
                         <b>"팀 개수 선택 (2~12팀)"</b>
                         <div class="row">
                             <button class="btn sq" on:click=move |_| set_count(st.with_untracked(|s| s.team_count) - 1)>"−"</button>
-                            <b class="step-val violet-text">{move || format!("{} 팀", st.with(|s| s.team_count))}</b>
-                            <button class="btn sq violet" on:click=move |_| set_count(st.with_untracked(|s| s.team_count) + 1)>"+"</button>
+                            <b class="step-val">{move || format!("{} 팀", st.with(|s| s.team_count))}</b>
+                            <button class="btn sq" on:click=move |_| set_count(st.with_untracked(|s| s.team_count) + 1)>"+"</button>
                         </div>
                     </div>
                     <div class="seg full mb6">
                         {(2..=6usize).map(|k| view! {
-                            <button class="seg-btn violet" class:active=move || st.with(|s| s.team_count == k) on:click=move |_| set_count(k)>{format!("{}팀", k)}</button>
+                            <button class="seg-btn" class:active=move || st.with(|s| s.team_count == k) on:click=move |_| set_count(k)>{format!("{}팀", k)}</button>
                         }).collect_view()}
                     </div>
                     <div class="muted small ellipsis">{move || st.with(|s| s.quota_text())}</div>
@@ -593,10 +595,10 @@ pub fn TeamTab() -> impl IntoView {
                 <label class="check mb6">
                     <input type="checkbox" prop:checked=move || st.with(|s| s.pick_leader)
                         on:change=move |e| { let v = event_target_checked(&e); st.update(|s| s.pick_leader = v); util::blur_active(); }/>
-                    "👑 각 팀에서 팀장(대표) 1명 자동 뽑기"
+                    "각 팀에서 팀장(대표) 1명 자동 뽑기"
                 </label>
                 <div class="subcard row between mb8" class:accent=tier_mode>
-                    <span class="bold" class:accent-text=tier_mode>"⚖️ 등급(티어) 균등 분배"</span>
+                    <span class="bold">"등급(티어) 균등 분배"</span>
                     <button class="btn sm" class:accent=tier_mode on:click=move |_| {
                         st.update(|s| s.tier_mode = !s.tier_mode);
                         if !st.with_untracked(|s| s.teams.is_empty()) {
@@ -607,7 +609,7 @@ pub fn TeamTab() -> impl IntoView {
                     }>{move || if tier_mode() { "ON (1~5티어)" } else { "OFF" }}</button>
                 </div>
                 <div class="card-head">
-                    <div class="row gap6"><h2>"명단"</h2><span class="pill accent">{move || format!("{}명", st.with(|s| s.members.len()))}</span></div>
+                    <div class="row gap6"><h2>"명단"</h2><span class="count">{move || format!("{}명", st.with(|s| s.members.len()))}</span></div>
                     <div class="row gap4">
                         <button class="btn sm" on:click=open_bulk>"일괄 입력"</button>
                         <button class="btn sm" title="이름 입력 없이 인원 수만큼 '1번 ~ N번'으로 빠르게 채웁니다" on:click=fill_numbers>"번호 생성"</button>
@@ -622,16 +624,16 @@ pub fn TeamTab() -> impl IntoView {
                     <input class="input grow" placeholder="이름 입력 후 Enter (쉼표 구분 가능)" prop:value=input_text
                         on:input=move |e| input_text.set(event_target_value(&e))
                         on:keydown=move |e| { if e.key() == "Enter" && !e.is_composing() { e.prevent_default(); add_from_input(); } }/>
-                    <button class="btn primary" on:click=move |_| add_from_input()>"추가"</button>
+                    <button class="btn" on:click=move |_| add_from_input()>{util::icon("plus")}"추가"</button>
                 </div>
                 <div class="row between mb6 small">
                     <Show when=move || !tier_mode() fallback=move || view! {
-                        <span class="accent-text">"1티어(최상)~5티어(하) · 기본 3티어"</span>
+                        <span class="muted">"1티어(최상)~5티어(하) · 기본 3티어"</span>
                         <button class="btn xs" on:click=move |_| { st.update(|s| s.members.iter_mut().for_each(|m| m.tier = 3)); util::blur_active(); }>"전원 3티어"</button>
                     }>
                         <span class=move || seed_status().1>{move || seed_status().0}</span>
                         <Show when=move || st.with(|s| s.seed_count() > 0)>
-                            <button class="btn xs warn-text" on:click=move |_| { st.update(|s| s.members.iter_mut().for_each(|m| m.seed = false)); util::blur_active(); }>"시드 초기화"</button>
+                            <button class="btn xs" on:click=move |_| { st.update(|s| s.members.iter_mut().for_each(|m| m.seed = false)); util::blur_active(); }>"시드 초기화"</button>
                         </Show>
                     </Show>
                 </div>
@@ -640,15 +642,15 @@ pub fn TeamTab() -> impl IntoView {
 
             <section class="card col">
                 <div class="card-head">
-                    <h2>"👥 팀 배정 결과 보드"</h2>
-                    <span class="small" class:accent-text=tier_mode class:muted=move || !tier_mode()>
-                        {move || if tier_mode() { "⚖️ 등급 밸런스 ON — 1~5티어 실력이 각 팀에 균등 분배됩니다" } else { "★시드 표시된 인원은 서로 다른 팀으로 균등 분산됩니다" }}
+                    <h2>"팀 배정 결과 보드"</h2>
+                    <span class="small muted">
+                        {move || if tier_mode() { "등급 밸런스 ON — 1~5티어 실력이 각 팀에 균등 분배됩니다" } else { "★시드 표시된 인원은 서로 다른 팀으로 균등 분산됩니다" }}
                     </span>
                 </div>
                 <div class="board-bg grow scroll">{board}</div>
                 <span class="mt10 block" title=split_tip>
-                    <button class="btn violet lg full" disabled=move || st.with(|s| s.seed_exceeded()) title=split_tip
-                        on:click=move |_| t.space()>{split_label}</button>
+                    <button class="btn primary lg full" disabled=move || st.with(|s| s.seed_exceeded()) title=split_tip
+                        on:click=move |_| t.space()>{util::icon("shuffle")}{split_label}{util::kbd("Space")}</button>
                 </span>
             </section>
 
@@ -656,10 +658,10 @@ pub fn TeamTab() -> impl IntoView {
                 <div class="card-head"><h2>"공유용 텍스트 & 배정 기록"</h2></div>
                 <textarea class="input memo grow2" prop:value=t.summary on:input=move |e| t.summary.set(event_target_value(&e))></textarea>
                 <div class="ok small right mt6">{move || t.copy_fb.get()}</div>
-                <button class="btn lg ok-text mt4" on:click=move |_| {
-                    if util::copy_text(&t.summary.get_untracked()) { t.copy_fb.set("✔ 클립보드에 복사되었습니다!".into()); }
+                <button class="btn lg mt4" on:click=move |_| {
+                    if util::copy_text(&t.summary.get_untracked()) { t.copy_fb.set("클립보드에 복사했습니다".into()); }
                     util::blur_active();
-                }>"📋 카톡 / 디스코드용 복사"</button>
+                }>{util::icon("copy")}"카톡·디스코드용 복사"</button>
                 <div class="muted small mt10 mb6">"최근 팀 배정 기록 (클릭 시 복원)"</div>
                 <div class="list grow">
                     {move || st.with(|s| s.history.iter().map(|h| {
